@@ -31,6 +31,11 @@ enum SessionLogin: Equatable {
     case refused(SessionNotice)
 }
 
+enum SessionResume: Equatable {
+    case started
+    case refused(SessionNotice)
+}
+
 enum SessionDeletion: Equatable {
     case matched
     case waiting(SessionNotice)
@@ -43,13 +48,14 @@ struct SessionReset: Equatable {
     var message: String
 }
 
-/// Starts a Session, logs one in, resets a password, and confirms the Delete Account password.
-/// Callers show the notice and do not read the Email lock.
+/// Starts a Session, logs one in, resumes one from LastUser, resets a password, and confirms the Delete Account password.
+/// Callers show the notice and do not read the Email lock or LastUser.
 @MainActor
 struct SessionOpening {
     var context: () -> NSManagedObjectContext?
     var storeReady: () async -> Bool
     var markClaim: () async -> Bool
+    var lockout: AccountLockoutManager
 
     static let live = SessionOpening(
         context: {
@@ -63,7 +69,8 @@ struct SessionOpening {
                 }
             }
         },
-        markClaim: { await ClaimCheck.shared.sessionExists() }
+        markClaim: { await ClaimCheck.shared.sessionExists() },
+        lockout: .shared
     )
 
     static let claimPendingMessage = "Session started. This iPad could not update the Claim yet."
@@ -112,28 +119,50 @@ struct SessionOpening {
     }
 
     func login(email: String, password: String) async -> SessionLogin {
-        if let locked = Self.lockedNotice(for: email) {
+        if let locked = lockedNotice(for: email) {
             return .locked(locked)
         }
         guard await storeReady(), let context = context() else {
-            return .refused(Self.loginRefused(for: email))
+            return .refused(loginRefused(for: email))
         }
         switch await UserManager.shared.checkPassword(password, forEmail: email, in: context) {
         case .waiting:
             return .waiting(Self.waitingNotice)
         case .absent, .mismatch:
-            AccountLockoutManager.shared.recordFailedAttempt(email: email)
-            if let locked = Self.lockedNotice(for: email) {
+            lockout.recordFailedAttempt(email: email)
+            if let locked = lockedNotice(for: email) {
                 return .locked(locked)
             }
-            return .refused(Self.loginRefused(for: email))
+            return .refused(loginRefused(for: email))
         case .match(let userID):
-            guard UserManager.shared.beginSession(userID: userID, in: context) else {
-                return .refused(Self.loginRefused(for: email))
+            guard UserManager.shared.beginSession(userID: userID, in: context, method: "password") else {
+                return .refused(loginRefused(for: email))
             }
-            AccountLockoutManager.shared.recordSuccessfulLogin(email: email)
+            lockout.clearCountIfUnlocked(email: email)
             return .started
         }
+    }
+
+    func sessionAlreadyOpen() -> Bool {
+        UserManager.shared.isUserLoggedIn()
+    }
+
+    func noticeBeforeBiometricPrompt() -> SessionNotice? {
+        guard UserManager.shared.lastUserId != nil else { return Self.noLastUserNotice }
+        return nil
+    }
+
+    func resumeFromLastUser() async -> SessionResume {
+        guard await storeReady(), let context = context() else {
+            return .refused(Self.phoneNotReadyNotice)
+        }
+        guard let lastId = UserManager.shared.lastUserId else {
+            return .refused(Self.noLastUserNotice)
+        }
+        guard UserManager.shared.beginSession(userID: lastId, in: context, method: "biometrics") else {
+            return .refused(Self.noBiometricAccountNotice)
+        }
+        return .started
     }
 
     func confirmDeletion(password: String) async -> SessionDeletion {
@@ -151,7 +180,7 @@ struct SessionOpening {
     }
 
     func recovery(for email: String) -> SessionRecovery {
-        if let locked = Self.lockedNotice(for: email) {
+        if let locked = lockedNotice(for: email) {
             return .locked(locked)
         }
         switch PasswordRecoveryManager.shared.recoveryState(for: email, in: context()) {
@@ -172,7 +201,7 @@ struct SessionOpening {
             return SessionReset(success: false, title: "Error", message: "Failed to reset password.")
         }
         let recovery = PasswordRecoveryManager.shared
-        if let locked = Self.lockedNotice(for: email) {
+        if let locked = lockedNotice(for: email) {
             return SessionReset(success: false, title: locked.title, message: locked.message)
         }
         if case .waiting = recovery.recoveryState(for: email, in: context()) {
@@ -186,25 +215,26 @@ struct SessionOpening {
         if !strength.isValid {
             return SessionReset(success: false, title: "Weak Password", message: strength.message)
         }
-        switch await recovery.resetPasswordOffMain(
-            for: email,
+        switch await UserManager.shared.resetPasswordOffMain(
+            email: email,
             newPassword: newPassword,
             securityAnswer: securityAnswer,
             in: context()
         ) {
         case .replaced:
+            lockout.clearCountIfUnlocked(email: email)
             return SessionReset(success: true, title: "Success", message: "Password has been reset successfully!")
         case .writeFailed:
             return SessionReset(success: false, title: "Error", message: "Failed to reset password.")
         case .unknownEmail:
-            let notice = Self.answerRefused(for: email)
+            let notice = answerRefused(for: email)
             return SessionReset(success: false, title: notice.title, message: notice.message)
         case .answerRefused:
-            AccountLockoutManager.shared.recordFailedAttempt(email: email)
-            if let locked = Self.lockedNotice(for: email) {
+            lockout.recordFailedAttempt(email: email)
+            if let locked = lockedNotice(for: email) {
                 return SessionReset(success: false, title: locked.title, message: locked.message)
             }
-            let notice = Self.answerRefused(for: email)
+            let notice = answerRefused(for: email)
             return SessionReset(success: false, title: notice.title, message: notice.message)
         }
     }
@@ -214,13 +244,27 @@ struct SessionOpening {
         message: SessionSecretMessage.waiting
     )
 
+    static let noLastUserNotice = SessionNotice(
+        title: "No Account",
+        message: "Please log in with email and password first to enable biometric authentication."
+    )
+
+    static let noBiometricAccountNotice = SessionNotice(
+        title: "Authentication Failed",
+        message: "No account is available for biometric login."
+    )
+
+    static let phoneNotReadyNotice = SessionNotice(
+        title: "Authentication Failed",
+        message: "This phone is not ready to log you in yet."
+    )
+
     static let deletionRefused = SessionNotice(
         title: "Authentication Failed",
         message: "Invalid password. Account deletion cancelled."
     )
 
-    static func lockedNotice(for email: String) -> SessionNotice? {
-        let lockout = AccountLockoutManager.shared
+    func lockedNotice(for email: String) -> SessionNotice? {
         guard lockout.isAccountLocked(email: email) else { return nil }
         let remaining = lockout.formatRemainingTime(lockout.getRemainingLockoutTime(email: email))
         return SessionNotice(
@@ -229,22 +273,22 @@ struct SessionOpening {
         )
     }
 
-    static func loginRefused(for email: String) -> SessionNotice {
+    func loginRefused(for email: String) -> SessionNotice {
         SessionNotice(
             title: "Login Failed",
             message: "Invalid email or password.\n\(attemptsLeft(for: email))"
         )
     }
 
-    static func answerRefused(for email: String) -> SessionNotice {
+    func answerRefused(for email: String) -> SessionNotice {
         SessionNotice(
             title: "Error",
             message: "Security answer is incorrect. \(attemptsLeft(for: email))"
         )
     }
 
-    private static func attemptsLeft(for email: String) -> String {
-        let remaining = AccountLockoutManager.shared.getRemainingAttempts(email: email)
+    private func attemptsLeft(for email: String) -> String {
+        let remaining = lockout.getRemainingAttempts(email: email)
         let noun = remaining == 1 ? "attempt" : "attempts"
         return "\(remaining) \(noun) remaining before account lockout."
     }

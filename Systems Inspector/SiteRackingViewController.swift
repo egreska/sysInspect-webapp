@@ -1090,8 +1090,6 @@ final class SiteRackingViewController: UIViewController, UIImagePickerController
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let url = urls.first else { return }
         let accessed = url.startAccessingSecurityScopedResource()
-        defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url) else { return }
         let ext = url.pathExtension.lowercased()
         let type: String
         if ext == "pdf" { type = "public.pdf" }
@@ -1099,7 +1097,10 @@ final class SiteRackingViewController: UIViewController, UIImagePickerController
         else { type = "public.jpeg" }
         let filename = url.lastPathComponent
         let count = documents.count
-        Task { @MainActor in
+        Task { @MainActor [weak self] in
+            let data = await SiteDocumentFile.bytes(from: url)
+            if accessed { url.stopAccessingSecurityScopedResource() }
+            guard let self, let data else { return }
             let entry = await Customer.siteDocumentEntry(
                 data: data,
                 contentType: type,

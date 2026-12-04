@@ -8,10 +8,11 @@ import CoreData
 import CoreSpotlight
 import UIKit
 
-@available(iOS 13.0, *)
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
+    private var storeLoadObserver: NSObjectProtocol?
+    private var deleteExportObserver: NSObjectProtocol?
     
     /// When a customer deep link is received before login, store the customer ID and resolve after login.
     private var pendingDeepLinkCustomerId: String?
@@ -57,7 +58,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         #endif
         
         window?.makeKeyAndVisible()
-        NotificationCenter.default.addObserver(
+        removeSceneObservers()
+        storeLoadObserver = NotificationCenter.default.addObserver(
             forName: .coreDataStoreDidLoad,
             object: nil,
             queue: .main
@@ -65,7 +67,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             guard let window = self?.window else { return }
             Task { await AccessCodeCoordinator.shared.recheck(in: window) }
         }
-        NotificationCenter.default.addObserver(
+        deleteExportObserver = NotificationCenter.default.addObserver(
             forName: .deleteAccountExportAccepted,
             object: nil,
             queue: .main
@@ -92,10 +94,18 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {
-        // Called as the scene is being released by the system.
-        // This occurs shortly after the scene enters the background, or when its session is discarded.
-        // Release any resources associated with this scene that can be re-created the next time the scene connects.
-        // The scene may re-connect later, as its session was not necessarily discarded (see `application:didDiscardSceneSessions` instead).
+        removeSceneObservers()
+    }
+
+    private func removeSceneObservers() {
+        if let storeLoadObserver {
+            NotificationCenter.default.removeObserver(storeLoadObserver)
+            self.storeLoadObserver = nil
+        }
+        if let deleteExportObserver {
+            NotificationCenter.default.removeObserver(deleteExportObserver)
+            self.deleteExportObserver = nil
+        }
     }
 
     func sceneDidBecomeActive(_ scene: UIScene) {
@@ -106,7 +116,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     private func showSessionRoot(in window: UIWindow) {
         let root: UIViewController
-        if UserManager.shared.isUserLoggedIn() {
+        if SessionOpening.live.sessionAlreadyOpen() {
             root = MainTabBarController()
         } else {
             root = UINavigationController(rootViewController: AccessCodeCoordinator.shared.makeBypassLoginViewController())

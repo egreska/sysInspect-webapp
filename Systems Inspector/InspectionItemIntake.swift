@@ -61,6 +61,20 @@ enum InspectionItemIntake {
         return pairs.map(\.image)
     }
 
+    static func photoBytesOffMain(
+        for objectID: NSManagedObjectID,
+        coordinator: NSPersistentStoreCoordinator
+    ) async -> [Data] {
+        let context = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
+        context.persistentStoreCoordinator = coordinator
+        return await withCheckedContinuation { continuation in
+            context.perform {
+                let bytes = (try? context.existingObject(with: objectID) as? InspectionItem)?.photoBytes() ?? []
+                continuation.resume(returning: bytes)
+            }
+        }
+    }
+
     static func storedPhotos(from bytes: [Data]) async -> [(image: UIImage, jpeg: Data)] {
         await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {

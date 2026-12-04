@@ -5,33 +5,93 @@ import {
   initCloudKit,
   inspectionItemQueryFilters,
   inspectionQueryFilters,
-  queryHitPageGuard,
-  shouldFetchNextQueryPage,
+  queryRecords,
+  type CloudKitRecord,
 } from './cloudkit';
 
-describe('shouldFetchNextQueryPage', () => {
-  it('continues when CloudKit omits moreComing but sends a continuation marker', () => {
-    expect(shouldFetchNextQueryPage({ continuationMarker: 'abc' })).toBe(true);
+function record(recordName: string): CloudKitRecord {
+  return { recordName, recordType: 'CD_Customer', fields: {} };
+}
+
+describe('queryRecords pages', () => {
+  it('keeps paging when CloudKit omits moreComing but sends a continuation marker', async () => {
+    let calls = 0;
+    const result = await queryRecords('CD_Customer', [], undefined, 100, async () => {
+      calls += 1;
+      if (calls === 1) return { records: [record('a')], continuationMarker: 'abc' };
+      return { records: [record('b')] };
+    });
+    expect(calls).toBe(2);
+    expect(result.stoppedEarly).toBe(false);
+    expect(result.records.map((row) => row.recordName)).toEqual(['a', 'b']);
   });
 
-  it('continues when moreComing is true and a marker is present', () => {
-    expect(
-      shouldFetchNextQueryPage({ moreComing: true, continuationMarker: 'abc' })
-    ).toBe(true);
+  it('keeps paging when moreComing is true and a marker is present', async () => {
+    let calls = 0;
+    const result = await queryRecords('CD_Customer', [], undefined, 100, async () => {
+      calls += 1;
+      if (calls === 1) {
+        return { records: [record('a')], moreComing: true, continuationMarker: 'abc' };
+      }
+      return { records: [record('b')] };
+    });
+    expect(calls).toBe(2);
+    expect(result.stoppedEarly).toBe(false);
+    expect(result.records.map((row) => row.recordName)).toEqual(['a', 'b']);
   });
 
-  it('stops when moreComing is false even if a marker is present', () => {
-    expect(
-      shouldFetchNextQueryPage({ moreComing: false, continuationMarker: 'abc' })
-    ).toBe(false);
+  it('stops when moreComing is false even if a marker is present', async () => {
+    let calls = 0;
+    const result = await queryRecords('CD_Customer', [], undefined, 100, async () => {
+      calls += 1;
+      return { records: [record('a')], moreComing: false, continuationMarker: 'abc' };
+    });
+    expect(calls).toBe(1);
+    expect(result.stoppedEarly).toBe(false);
+    expect(result.records.map((row) => row.recordName)).toEqual(['a']);
   });
 
-  it('stops when moreComing is true but there is no marker', () => {
-    expect(shouldFetchNextQueryPage({ moreComing: true })).toBe(false);
+  it('stops when moreComing is true but there is no marker', async () => {
+    let calls = 0;
+    const result = await queryRecords('CD_Customer', [], undefined, 100, async () => {
+      calls += 1;
+      return { records: [record('a')], moreComing: true };
+    });
+    expect(calls).toBe(1);
+    expect(result.stoppedEarly).toBe(false);
+    expect(result.records.map((row) => row.recordName)).toEqual(['a']);
   });
 
-  it('stops on an empty response', () => {
-    expect(shouldFetchNextQueryPage({})).toBe(false);
+  it('stops on an empty response', async () => {
+    let calls = 0;
+    const result = await queryRecords('CD_Customer', [], undefined, 100, async () => {
+      calls += 1;
+      return { records: [] };
+    });
+    expect(calls).toBe(1);
+    expect(result.stoppedEarly).toBe(false);
+    expect(result.records).toEqual([]);
+  });
+
+  it('stops early at the page guard only when CloudKit still has another page', async () => {
+    let guarded = 0;
+    const hitGuard = await queryRecords('CD_Customer', [], undefined, 100, async () => {
+      guarded += 1;
+      return { records: [record(String(guarded))], continuationMarker: 'next' };
+    });
+    expect(guarded).toBe(50);
+    expect(hitGuard.stoppedEarly).toBe(true);
+    expect(hitGuard.records).toHaveLength(50);
+
+    let finished = 0;
+    const cloudKitEnded = await queryRecords('CD_Customer', [], undefined, 100, async () => {
+      finished += 1;
+      if (finished < 50) return { records: [record(String(finished))], continuationMarker: 'next' };
+      return { records: [record('last')], moreComing: false, continuationMarker: 'next' };
+    });
+    expect(finished).toBe(50);
+    expect(cloudKitEnded.stoppedEarly).toBe(false);
+    expect(cloudKitEnded.records).toHaveLength(50);
   });
 });
 
@@ -106,15 +166,6 @@ describe('fetchRecord scan', () => {
     } finally {
       (globalThis as { window?: unknown }).window = previous;
     }
-  });
-});
-
-describe('queryHitPageGuard', () => {
-  it('is the guard only when CloudKit still has another page', () => {
-    const more = { continuationMarker: 'next' };
-    expect(queryHitPageGuard(50, more)).toBe(true);
-    expect(queryHitPageGuard(49, more)).toBe(false);
-    expect(queryHitPageGuard(50, { moreComing: false, continuationMarker: 'next' })).toBe(false);
   });
 });
 

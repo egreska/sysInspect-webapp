@@ -1,5 +1,5 @@
 import { importanceFromStored } from '../importance';
-import { Issue, ISSUE_FLAGS, type IssueFlagMap } from '../issue';
+import { Issue } from '../issue';
 import type { InspectionItem } from '../types';
 import { extractRecordName } from './recordName';
 
@@ -45,11 +45,19 @@ function extractPhotoUrls(fields: InspectionItemCloudKitRecord['fields']): strin
 /** List queries ask for the full record. There is no field list to strip. */
 export const inspectionItemDesiredKeys = null;
 
+function recordedFlagBools(
+  fields: InspectionItemCloudKitRecord['fields']
+): Record<string, boolean> {
+  const flags: Record<string, boolean> = {};
+  for (const [key, field] of Object.entries(fields)) {
+    if (key === 'CD_userId' || !key.startsWith('CD_') || !field?.value) continue;
+    flags[key.slice(3)] = true;
+  }
+  return flags;
+}
+
 export function decodeInspectionItem(record: InspectionItemCloudKitRecord): InspectionItem {
   const fields = record.fields;
-  const flags = Object.fromEntries(
-    ISSUE_FLAGS.map((name) => [name, !!(fields[`CD_${name}`]?.value)])
-  ) as IssueFlagMap;
 
   return {
     id: record.recordName,
@@ -60,6 +68,6 @@ export function decodeInspectionItem(record: InspectionItemCloudKitRecord): Insp
     comments: (fields.CD_comments?.value as string) || '',
     sequenceNumber: (fields.CD_sequenceNumber?.value as number) || 0,
     photoUrls: extractPhotoUrls(fields),
-    issues: Issue.selectedPaths(flags),
+    issues: Issue.pathsFromFlags(recordedFlagBools(fields)),
   };
 }

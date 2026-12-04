@@ -662,11 +662,12 @@ class InspectionDetailsViewController: UIViewController, UITableViewDataSource, 
         let importanceIcon = importance.isImmediate ? "🔺" : "👁"
         
         var title = "\(importanceIcon) \(primaryLocation) - \(secondaryLocation)"
-        let photoCount = item.photoCount
-        if photoCount > 1 {
-            title += "  (\(photoCount) photos)"
-        } else if photoCount == 1 {
-            title += "  (photo)"
+        if let photoCount = item.storedPhotoCount?.intValue, photoCount > 0 {
+            if photoCount > 1 {
+                title += "  (\(photoCount) photos)"
+            } else {
+                title += "  (photo)"
+            }
         }
         cell.textLabel?.text = title
         
@@ -866,12 +867,19 @@ class InspectionItemDetailViewController: UIViewController {
             detailStack.addArrangedSubview(commentsLabel)
         }
 
-        let photoIndexes = inspectionItem.photoIndexes()
-        if !photoIndexes.isEmpty {
-            addSectionHeader(to: detailStack, title: photoIndexes.count == 1 ? "Photo" : "Photos")
-            let location = inspectionItem.location ?? "inspection item"
-            let pixels = detailPhotoPixelSize()
-            for (position, index) in photoIndexes.enumerated() {
+        loadDetailPhotos(for: inspectionItem)
+    }
+
+    private func loadDetailPhotos(for item: InspectionItem) {
+        guard let coordinator = item.managedObjectContext?.persistentStoreCoordinator else { return }
+        let objectID = item.objectID
+        let location = item.location ?? "inspection item"
+        let pixels = detailPhotoPixelSize()
+        Task { @MainActor [weak self] in
+            let bytes = await InspectionItemIntake.photoBytesOffMain(for: objectID, coordinator: coordinator)
+            guard let self, !bytes.isEmpty else { return }
+            self.addSectionHeader(to: self.detailStack, title: bytes.count == 1 ? "Photo" : "Photos")
+            for (position, data) in bytes.enumerated() {
                 let imageView = UIImageView()
                 imageView.contentMode = .scaleAspectFit
                 imageView.layer.cornerRadius = 12
@@ -880,9 +888,9 @@ class InspectionItemDetailViewController: UIViewController {
                 imageView.translatesAutoresizingMaskIntoConstraints = false
                 imageView.heightAnchor.constraint(equalToConstant: 200).isActive = true
                 imageView.isAccessibilityElement = true
-                imageView.accessibilityLabel = "Photo \(position + 1) of \(photoIndexes.count), \(location)"
-                detailStack.addArrangedSubview(imageView)
-                inspectionItem.getPhotoThumbnail(at: index, maxDimension: pixels) { [weak imageView] image in
+                imageView.accessibilityLabel = "Photo \(position + 1) of \(bytes.count), \(location)"
+                self.detailStack.addArrangedSubview(imageView)
+                ImageCacheManager.shared.uncachedThumbnail(from: data, maxDimension: pixels) { [weak imageView] image in
                     imageView?.image = image
                 }
             }

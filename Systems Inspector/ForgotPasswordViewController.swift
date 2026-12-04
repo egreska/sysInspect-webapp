@@ -74,6 +74,7 @@ class ForgotPasswordViewController: UIViewController {
         let textField = UITextField()
         textField.placeholder = "Your Answer"
         textField.borderStyle = .roundedRect
+        textField.isSecureTextEntry = true
         textField.autocapitalizationType = .none
         textField.font = AppTheme.font(.body)
         textField.adjustsFontForContentSizeCategory = true
@@ -141,13 +142,28 @@ class ForgotPasswordViewController: UIViewController {
     
     // MARK: - Properties
     private var currentEmail: String?
-    
+    private let secretCover = SecretScreenCover()
+
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
         setupActions()
         setupKeyboardHandling()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        secretCover.start(on: self)
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        secretCover.stop()
+    }
+
+    deinit {
+        secretCover.stop()
     }
     
     // MARK: - UI Setup

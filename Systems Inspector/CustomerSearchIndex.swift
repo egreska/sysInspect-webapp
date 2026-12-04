@@ -43,11 +43,14 @@ enum CustomerSearchIndex {
             removeAll()
             return
         }
-        guard let entries = try? fetchSessionCustomerSearchEntries(
-            userId: userId,
-            in: CoreDataManager.shared.context
-        ) else { return }
-        replace(userId: userId, entries: entries)
+        CoreDataManager.shared.persistentContainer.performBackgroundTask { context in
+            let entries = try? fetchSessionCustomerSearchEntries(userId: userId, in: context)
+            DispatchQueue.main.async {
+                guard UserManager.shared.isUserLoggedIn(), UserManager.shared.sessionUserId == userId else { return }
+                guard let entries else { return }
+                replace(userId: userId, entries: entries)
+            }
+        }
     }
 
     static func replace(

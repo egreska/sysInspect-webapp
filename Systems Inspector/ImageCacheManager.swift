@@ -29,31 +29,6 @@ class ImageCacheManager {
         memoryCache.object(forKey: key as NSString)
     }
 
-    /// Returns a cached image, or decodes `data` into the cache. With no data and no memory hit, this misses.
-    func getImage(
-        forKey key: String,
-        data: Data? = nil,
-        completion: @escaping (UIImage?) -> Void
-    ) {
-        let cacheKey = key as NSString
-        if let cachedImage = memoryCache.object(forKey: cacheKey) {
-            completion(cachedImage)
-            return
-        }
-        guard let data else {
-            completion(nil)
-            return
-        }
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let image = UIImage(data: data) else {
-                DispatchQueue.main.async { completion(nil) }
-                return
-            }
-            self?.store(image, forKey: cacheKey)
-            DispatchQueue.main.async { completion(image) }
-        }
-    }
-
     func cacheImage(_ image: UIImage, forKey key: String) {
         store(image, forKey: key as NSString)
     }

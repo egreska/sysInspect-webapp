@@ -2,181 +2,157 @@
 //  AccountLockoutManager.swift
 //  Systems Inspector
 //
-//  Security feature to prevent brute force attacks
-//  Created on 1/29/26.
+//  Email lock count for this phone. Session opening is the only caller.
 //
 
+import CryptoKit
 import Foundation
 
-/// Manages account lockout to prevent brute force password attacks
+/// This phone's Email lock count. Session opening applies the rules.
 class AccountLockoutManager {
     static let shared = AccountLockoutManager()
-    
-    // MARK: - Configuration
+
     private let maxAttempts = 5
-    private let lockoutDuration: TimeInterval = 15 * 60 // 15 minutes
-    private let attemptResetTime: TimeInterval = 30 * 60 // 30 minutes - reset counter after this time
-    
-    // MARK: - UserDefaults Keys
+    private let lockoutDuration: TimeInterval = 15 * 60
+    private let attemptResetTime: TimeInterval = 30 * 60
+    private let defaults: UserDefaults
+    private let now: () -> Date
+
     private enum Keys {
         static func failedAttempts(for email: String) -> String {
-            return "failedAttempts_\(email.lowercased())"
+            "failedAttempts_\(digest(for: email))"
         }
-        
+
         static func lockoutTime(for email: String) -> String {
-            return "lockoutTime_\(email.lowercased())"
+            "lockoutTime_\(digest(for: email))"
         }
-        
+
         static func lastAttemptTime(for email: String) -> String {
-            return "lastAttemptTime_\(email.lowercased())"
+            "lastAttemptTime_\(digest(for: email))"
+        }
+
+        static func legacyFailedAttempts(for email: String) -> String {
+            "failedAttempts_\(email.lowercased())"
+        }
+
+        static func legacyLockoutTime(for email: String) -> String {
+            "lockoutTime_\(email.lowercased())"
+        }
+
+        static func legacyLastAttemptTime(for email: String) -> String {
+            "lastAttemptTime_\(email.lowercased())"
+        }
+
+        private static func digest(for email: String) -> String {
+            let hash = SHA256.hash(data: Data(email.lowercased().utf8))
+            return hash.map { String(format: "%02x", $0) }.joined()
         }
     }
-    
-    private init() {}
-    
-    // MARK: - Public Methods
-    
-    /// Check if an account is currently locked out
+
+    init(defaults: UserDefaults = .standard, now: @escaping () -> Date = Date.init) {
+        self.defaults = defaults
+        self.now = now
+    }
+
     func isAccountLocked(email: String) -> Bool {
+        adoptLegacyKeys(for: email)
         let lockoutTimeKey = Keys.lockoutTime(for: email)
-        
-        guard let lockoutTime = UserDefaults.standard.object(forKey: lockoutTimeKey) as? Date else {
+        guard let lockoutTime = defaults.object(forKey: lockoutTimeKey) as? Date else {
             return false
         }
-        
-        let now = Date()
-        let timeSinceLockout = now.timeIntervalSince(lockoutTime)
-        
+
+        let timeSinceLockout = now().timeIntervalSince(lockoutTime)
         if timeSinceLockout >= lockoutDuration {
-            // Lockout period has expired, clear it
             clearLockout(for: email)
             return false
         }
-        
         return true
     }
-    
-    /// Get remaining lockout time in seconds
+
     func getRemainingLockoutTime(email: String) -> TimeInterval {
+        adoptLegacyKeys(for: email)
         let lockoutTimeKey = Keys.lockoutTime(for: email)
-        
-        guard let lockoutTime = UserDefaults.standard.object(forKey: lockoutTimeKey) as? Date else {
+        guard let lockoutTime = defaults.object(forKey: lockoutTimeKey) as? Date else {
             return 0
         }
-        
-        let now = Date()
-        let timeSinceLockout = now.timeIntervalSince(lockoutTime)
-        let remaining = lockoutDuration - timeSinceLockout
-        
-        return max(0, remaining)
+        return max(0, lockoutDuration - now().timeIntervalSince(lockoutTime))
     }
-    
-    /// Record a failed login attempt
+
     func recordFailedAttempt(email: String) {
+        adoptLegacyKeys(for: email)
         let failedAttemptsKey = Keys.failedAttempts(for: email)
         let lastAttemptTimeKey = Keys.lastAttemptTime(for: email)
         let lockoutTimeKey = Keys.lockoutTime(for: email)
-        
-        let now = Date()
-        
-        // Check if we should reset the counter due to time elapsed
-        if let lastAttemptTime = UserDefaults.standard.object(forKey: lastAttemptTimeKey) as? Date {
-            let timeSinceLastAttempt = now.timeIntervalSince(lastAttemptTime)
-            
-            if timeSinceLastAttempt >= attemptResetTime {
-                // Reset counter if it's been too long since last attempt
-                UserDefaults.standard.set(1, forKey: failedAttemptsKey)
-                UserDefaults.standard.set(now, forKey: lastAttemptTimeKey)
-                #if DEBUG
-                print("🔒 Account lockout: Reset failed attempts counter for \(email) (time elapsed)")
-                #endif
-                return
-            }
+        let moment = now()
+
+        if let lastAttemptTime = defaults.object(forKey: lastAttemptTimeKey) as? Date,
+           moment.timeIntervalSince(lastAttemptTime) >= attemptResetTime {
+            defaults.set(1, forKey: failedAttemptsKey)
+            defaults.set(moment, forKey: lastAttemptTimeKey)
+            #if DEBUG
+            print("🔒 Account lockout: Reset failed attempts counter for \(email) (time elapsed)")
+            #endif
+            return
         }
-        
-        // Increment failed attempts
-        let currentAttempts = UserDefaults.standard.integer(forKey: failedAttemptsKey)
-        let newAttempts = currentAttempts + 1
-        
-        UserDefaults.standard.set(newAttempts, forKey: failedAttemptsKey)
-        UserDefaults.standard.set(now, forKey: lastAttemptTimeKey)
-        
+
+        let newAttempts = defaults.integer(forKey: failedAttemptsKey) + 1
+        defaults.set(newAttempts, forKey: failedAttemptsKey)
+        defaults.set(moment, forKey: lastAttemptTimeKey)
+
         #if DEBUG
         print("🔒 Account lockout: Failed attempt \(newAttempts)/\(maxAttempts) for \(email)")
         #endif
-        
-        // Check if we should lock the account
+
         if newAttempts >= maxAttempts {
-            UserDefaults.standard.set(now, forKey: lockoutTimeKey)
+            defaults.set(moment, forKey: lockoutTimeKey)
             #if DEBUG
             print("⛔ Account locked for \(email) - too many failed attempts")
             #endif
-            
-            // Log lockout event
             AnalyticsManager.shared.logAccountLocked(attempts: newAttempts)
-            
-            // Post notification for UI
-            NotificationCenter.default.post(name: .accountLocked, object: nil, userInfo: ["email": email])
         }
     }
-    
-    /// Record a successful login (clears all lockout data)
-    func recordSuccessfulLogin(email: String) {
+
+    /// Clears the count only while this email is not locked.
+    func clearCountIfUnlocked(email: String) {
+        adoptLegacyKeys(for: email)
+        guard !isAccountLocked(email: email) else { return }
         clearLockout(for: email)
         #if DEBUG
-        print("✅ Account lockout: Cleared lockout data for \(email) after successful login")
+        print("✅ Account lockout: Cleared lockout data for \(email)")
         #endif
     }
-    
-    /// Get current failed attempt count
-    func getFailedAttempts(email: String) -> Int {
-        let failedAttemptsKey = Keys.failedAttempts(for: email)
-        return UserDefaults.standard.integer(forKey: failedAttemptsKey)
-    }
-    
-    /// Get remaining attempts before lockout
+
     func getRemainingAttempts(email: String) -> Int {
-        let currentAttempts = getFailedAttempts(email: email)
-        return max(0, maxAttempts - currentAttempts)
+        adoptLegacyKeys(for: email)
+        return max(0, maxAttempts - defaults.integer(forKey: Keys.failedAttempts(for: email)))
     }
-    
-    // MARK: - Private Methods
-    
-    private func clearLockout(for email: String) {
-        let failedAttemptsKey = Keys.failedAttempts(for: email)
-        let lockoutTimeKey = Keys.lockoutTime(for: email)
-        let lastAttemptTimeKey = Keys.lastAttemptTime(for: email)
-        
-        UserDefaults.standard.removeObject(forKey: failedAttemptsKey)
-        UserDefaults.standard.removeObject(forKey: lockoutTimeKey)
-        UserDefaults.standard.removeObject(forKey: lastAttemptTimeKey)
-    }
-    
-    // MARK: - Admin Methods (for testing/support)
-    
-    /// Manually unlock an account (admin/support function)
-    func manuallyUnlock(email: String) {
-        clearLockout(for: email)
-        #if DEBUG
-        print("🔓 Account manually unlocked for \(email)")
-        #endif
-    }
-    
-    /// Format remaining time as human-readable string
+
     func formatRemainingTime(_ seconds: TimeInterval) -> String {
         let minutes = Int(seconds) / 60
         let remainingSeconds = Int(seconds) % 60
-        
         if minutes > 0 {
             return "\(minutes) minute\(minutes == 1 ? "" : "s"), \(remainingSeconds) second\(remainingSeconds == 1 ? "" : "s")"
-        } else {
-            return "\(remainingSeconds) second\(remainingSeconds == 1 ? "" : "s")"
         }
+        return "\(remainingSeconds) second\(remainingSeconds == 1 ? "" : "s")"
     }
-}
 
-// MARK: - Notification Names
+    private func adoptLegacyKeys(for email: String) {
+        moveLegacy(Keys.legacyFailedAttempts(for: email), to: Keys.failedAttempts(for: email))
+        moveLegacy(Keys.legacyLockoutTime(for: email), to: Keys.lockoutTime(for: email))
+        moveLegacy(Keys.legacyLastAttemptTime(for: email), to: Keys.lastAttemptTime(for: email))
+    }
 
-extension Notification.Name {
-    static let accountLocked = Notification.Name("AccountLocked")
+    private func moveLegacy(_ legacy: String, to key: String) {
+        guard defaults.object(forKey: legacy) != nil else { return }
+        if defaults.object(forKey: key) == nil {
+            defaults.set(defaults.object(forKey: legacy), forKey: key)
+        }
+        defaults.removeObject(forKey: legacy)
+    }
+
+    private func clearLockout(for email: String) {
+        defaults.removeObject(forKey: Keys.failedAttempts(for: email))
+        defaults.removeObject(forKey: Keys.lockoutTime(for: email))
+        defaults.removeObject(forKey: Keys.lastAttemptTime(for: email))
+    }
 }

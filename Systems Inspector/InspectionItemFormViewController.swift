@@ -400,12 +400,19 @@ final class InspectionItemFormViewController: UIViewController, UIImagePickerCon
 
     private func loadStoredPhotosIfNeeded() {
         guard case .edit(let item) = mode else { return }
-        let bytes = item.photoBytes()
-        guard !bytes.isEmpty else { return }
+        guard let coordinator = item.managedObjectContext?.persistentStoreCoordinator else { return }
+        let objectID = item.objectID
         cameraButton.isEnabled = false
         Task { @MainActor [weak self] in
-            let stored = await InspectionItemIntake.storedPhotos(from: bytes)
+            let bytes = await InspectionItemIntake.photoBytesOffMain(for: objectID, coordinator: coordinator)
             guard let self else { return }
+            guard !bytes.isEmpty else {
+                if !self.isPersisting {
+                    self.cameraButton.isEnabled = true
+                }
+                return
+            }
+            let stored = await InspectionItemIntake.storedPhotos(from: bytes)
             self.form.showStoredPhotos(stored)
             self.refreshPhotoStrip()
             if !self.isPersisting {

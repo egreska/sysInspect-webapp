@@ -61,6 +61,7 @@ describe('decodeCustomer', () => {
       CD_zipCode: '78701',
       CD_site: 'Warehouse A',
       CD_createdDate: '2026-01-15',
+      CD_userId: '11111111-1111-1111-1111-111111111111',
     };
     const fields: Record<string, string> = {};
     for (const key of customerDesiredKeys) {

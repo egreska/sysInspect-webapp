@@ -25,6 +25,7 @@ describe('decodeInspectionItem', () => {
         CD_upright: true,
         CD_uprightFrontDamage: true,
         CD_photoData_ckAsset: { downloadURL: 'https://ck.example/photo.jpg' },
+        CD_userId: '11111111-1111-1111-1111-111111111111',
       })
     );
 

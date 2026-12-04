@@ -77,6 +77,11 @@ extension CoreDataManager {
                 coreDataLog("🔄 Found \(itemsWithLocalPhotos.count) items with local photos to migrate")
                 
                 let paths = itemsWithLocalPhotos.flatMap { $0.migrateLocalPhotoToCloudKit() }
+                let uncounted: NSFetchRequest<InspectionItem> = InspectionItem.fetchRequest()
+                uncounted.predicate = NSPredicate(format: "storedPhotoCount == nil")
+                for item in try backgroundContext.fetch(uncounted) {
+                    item.fillStoredPhotoCountIfNeeded()
+                }
                 if backgroundContext.hasChanges {
                     try backgroundContext.save()
                 }

@@ -1,4 +1,5 @@
 import type { Customer } from '../types';
+import { stampField } from './stamp';
 
 export type CustomerCloudKitRecord = {
   recordName: string;
@@ -17,7 +18,7 @@ const customerField = {
   createdDate: 'CD_createdDate',
 } as const;
 
-export const customerDesiredKeys = Object.values(customerField);
+export const customerDesiredKeys = [...Object.values(customerField), stampField];
 
 function fieldString(fields: CustomerCloudKitRecord['fields'], key: string): string {
   return (fields[key]?.value as string) || '';

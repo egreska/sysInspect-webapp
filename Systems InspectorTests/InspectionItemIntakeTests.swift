@@ -182,6 +182,9 @@ final class InspectionItemIntakeTests: XCTestCase {
         item.id = UUID()
         item.setValue("/tmp/systems-inspector-missing.jpg", forKey: "photoURL")
         item.setValue("/tmp/systems-inspector-missing-2.jpg", forKey: "photoURL2")
+        XCTAssertNil(item.storedPhotoCount)
+        XCTAssertEqual(item.photoCount, 0)
+        item.fillStoredPhotoCountIfNeeded()
         XCTAssertEqual(item.photoCount, 2)
         XCTAssertTrue(item.hasPhoto)
     }
@@ -191,18 +194,21 @@ final class InspectionItemIntakeTests: XCTestCase {
         item.id = UUID()
         item.setValue(Data([0xFF, 0xD8, 0xFF]), forKey: "photoData3")
         XCTAssertTrue(item.hasPhoto)
+        XCTAssertNil(item.storedPhotoCount)
+        item.fillStoredPhotoCountIfNeeded()
         XCTAssertEqual(item.photoCount, 1)
     }
 
-    func testPhotoCountPrefersURLSoLargeBlobsAreNotRequired() {
+    func testPhotoCountDoesNotReadALargeBlobUntilFilledIn() {
         let item = InspectionItem(context: context)
         item.id = UUID()
         item.setValue(Data(repeating: 1, count: 2_000_000), forKey: "photoData")
         item.setValue("/tmp/systems-inspector-slot0.jpg", forKey: "photoURL")
         let start = CFAbsoluteTimeGetCurrent()
-        let count = item.photoCount
+        XCTAssertEqual(item.photoCount, 0)
+        item.fillStoredPhotoCountIfNeeded()
         let elapsed = CFAbsoluteTimeGetCurrent() - start
-        XCTAssertEqual(count, 1)
+        XCTAssertEqual(item.photoCount, 1)
         XCTAssertLessThan(elapsed, 0.05)
     }
 

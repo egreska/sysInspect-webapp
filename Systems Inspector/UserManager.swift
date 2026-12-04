@@ -171,7 +171,7 @@ class UserManager {
         return await resolve(gate, password: password, in: context, loggingIn: false)
     }
 
-    func beginSession(userID: UUID, in context: NSManagedObjectContext) -> Bool {
+    func beginSession(userID: UUID, in context: NSManagedObjectContext, method: String) -> Bool {
         let saved = context.performAndWait { () -> Bool in
             guard let user = self.fetchActiveUser(id: userID, in: context) else { return false }
             user.lastLoginDate = Date()
@@ -187,7 +187,7 @@ class UserManager {
         }
         guard saved else { return false }
         startSession(userId: userID)
-        AnalyticsManager.shared.logLogin(method: "password", success: true)
+        AnalyticsManager.shared.logLogin(method: method, success: true)
         AnalyticsManager.shared.setUserID(userID.uuidString)
         return true
     }
@@ -338,18 +338,6 @@ class UserManager {
         #endif
     }
 
-    func completeBiometricLogin() -> Bool {
-        guard let lastId = lastUserId,
-              let user = fetchActiveUser(id: lastId, in: CoreDataManager.shared.context),
-              let userId = user.id else {
-            return false
-        }
-        startSession(userId: userId)
-        user.lastLoginDate = Date()
-        _ = CoreDataManager.shared.saveContext()
-        return true
-    }
-
     private var storedSessionUserId: UUID? {
         storedUUID(for: SessionKeys.sessionUserId)
     }
@@ -439,7 +427,7 @@ class UserManager {
         return Data(bytes)
     }
 
-    func hashPasswordSecureOffMain(_ password: String, salt: Data? = nil) async -> (hash: String, salt: Data)? {
+    private func hashPasswordSecureOffMain(_ password: String, salt: Data? = nil) async -> (hash: String, salt: Data)? {
         guard let saltData = salt ?? generateSalt() else { return nil }
         guard let derivedKey = await PBKDF2.deriveKeyOffMain(
             password: Data(password.utf8),
@@ -452,7 +440,7 @@ class UserManager {
         return (derivedKey.base64EncodedString(), saltData)
     }
 
-    func verifyPasswordSecureOffMain(
+    private func verifyPasswordSecureOffMain(
         _ password: String,
         hash: String,
         salt: Data,
@@ -481,7 +469,7 @@ class UserManager {
         return secrets.save(updated, userId: userId)
     }
 
-    func hashesMatch(_ lhs: String, _ rhs: String) -> Bool {
+    private func hashesMatch(_ lhs: String, _ rhs: String) -> Bool {
         let left = Array(lhs.utf8)
         let right = Array(rhs.utf8)
         guard left.count == right.count else { return false }
@@ -492,6 +480,80 @@ class UserManager {
         return difference == 0
     }
     
+    func resetPasswordOffMain(
+        email: String,
+        newPassword: String,
+        securityAnswer: String,
+        in context: NSManagedObjectContext?
+    ) async -> PasswordResetOutcome {
+        guard let context else {
+            AnalyticsManager.shared.logPasswordReset(method: "security_question", success: false)
+            return .unknownEmail
+        }
+        let loaded: (userID: UUID, secret: SessionSecret)? = context.performAndWait {
+            let request: NSFetchRequest<User> = User.fetchRequest()
+            request.predicate = NSPredicate(format: "email == %@", email.lowercased())
+            request.fetchLimit = 1
+            guard let user = try? context.fetch(request).first, let userId = user.id else { return nil }
+            self.absorbSyncedSecrets(for: user, defaults: self.defaults, in: context)
+            guard let secret = self.secrets.load(userId: userId) else { return nil }
+            return (userId, secret)
+        }
+        guard let loaded else {
+            AnalyticsManager.shared.logPasswordReset(method: "security_question", success: false)
+            return .unknownEmail
+        }
+        guard loaded.secret.securityAnswerHash != nil else {
+            AnalyticsManager.shared.logPasswordReset(method: "security_question", success: false)
+            return .answerRefused
+        }
+        guard await securityAnswerMatches(securityAnswer, secret: loaded.secret) else {
+            AnalyticsManager.shared.logPasswordReset(method: "security_question", success: false)
+            return .answerRefused
+        }
+        if loaded.secret.securityAnswerIterations == nil {
+            await upgradeLegacySecurityAnswer(securityAnswer, userID: loaded.userID, secret: loaded.secret, in: context)
+        }
+        guard await replacePasswordOffMain(email: email, newPassword: newPassword, in: context) else {
+            return .writeFailed
+        }
+        AnalyticsManager.shared.logPasswordReset(method: "security_question", success: true)
+        return .replaced
+    }
+
+    private func securityAnswerMatches(_ answer: String, secret: SessionSecret) async -> Bool {
+        guard let storedHash = secret.securityAnswerHash else { return false }
+        let candidate = SessionSecretRules.normalizedAnswer(answer)
+        if let salt = secret.securityAnswerSalt, let iterations = secret.securityAnswerIterations {
+            return await verifyPasswordSecureOffMain(
+                candidate,
+                hash: storedHash,
+                salt: salt,
+                iterations: iterations
+            )
+        }
+        let data = Data(candidate.utf8)
+        let legacy = SHA256.hash(data: data).compactMap { String(format: "%02x", $0) }.joined()
+        return hashesMatch(legacy, storedHash)
+    }
+
+    private func upgradeLegacySecurityAnswer(
+        _ answer: String,
+        userID: UUID,
+        secret: SessionSecret,
+        in context: NSManagedObjectContext
+    ) async {
+        let candidate = SessionSecretRules.normalizedAnswer(answer)
+        guard let record = await hashPasswordSecureOffMain(candidate) else { return }
+        context.performAndWait {
+            var upgraded = self.secrets.load(userId: userID) ?? secret
+            upgraded.securityAnswerHash = record.hash
+            upgraded.securityAnswerSalt = record.salt
+            upgraded.securityAnswerIterations = SessionSecretRules.iterations
+            _ = self.secrets.save(upgraded, userId: userID)
+        }
+    }
+
     func replacePasswordOffMain(
         email: String,
         newPassword: String,
@@ -528,6 +590,13 @@ class UserManager {
         user.passwordSalt = nil
         return true
     }
+}
+
+enum PasswordResetOutcome: Equatable {
+    case answerRefused
+    case unknownEmail
+    case replaced
+    case writeFailed
 }
 
 enum PasswordCheck: Equatable {

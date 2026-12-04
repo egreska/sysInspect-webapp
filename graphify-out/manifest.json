@@ -5,22 +5,16 @@
     "ast_hash": "1a6618c9486afd375cdf1135b5b2acc4",
     "semantic_hash": "1a6618c9486afd375cdf1135b5b2acc4"
   },
-  "Systems InspectorTests/AccountLockoutManagerTests.swift": {
-    "mtime": 1769783756.0,
-    "seen": 1789702315.400178,
-    "ast_hash": "680db6062aea777485ae110536771b8e",
-    "semantic_hash": "680db6062aea777485ae110536771b8e"
-  },
   "Systems InspectorTests/ImageCacheManagerTests.swift": {
-    "mtime": 1794498447.2250345,
-    "seen": 1794498933.442004,
-    "ast_hash": "73cbc344619d4115689b6fd40a5c376d",
+    "mtime": 1795204118.3117976,
+    "seen": 1795204195.176523,
+    "ast_hash": "0dd0e61fdf3514ae5be7c7286b57aaed",
     "semantic_hash": ""
   },
   "Systems InspectorTests/PasswordRecoveryManagerTests.swift": {
-    "mtime": 1795002959.03751,
-    "seen": 1795003054.6971688,
-    "ast_hash": "fb7239a788f0f9892e6c0698be951b8f",
+    "mtime": 1795174293.13815,
+    "seen": 1795174371.6905448,
+    "ast_hash": "a4411cf91f3b63b43c8016a2a19e203d",
     "semantic_hash": ""
   },
   "Systems InspectorTests/PerformanceOptimizerTests.swift": {
@@ -144,9 +138,9 @@
     "semantic_hash": ""
   },
   "webapp/frontend/src/services/cloudkit.ts": {
-    "mtime": 1793377781.1813588,
-    "seen": 1793377793.382654,
-    "ast_hash": "728faa1b463f08671b3193491a1c4abb",
+    "mtime": 1795202696.5143366,
+    "seen": 1795202730.085539,
+    "ast_hash": "3e8b94e192fc060d2364cc019bc444eb",
     "semantic_hash": ""
   },
   "webapp/frontend/src/services/pdfGenerator.ts": {
@@ -318,9 +312,9 @@
     "semantic_hash": "91aa28e7219e63f8bdd6b2856a5ec2d5"
   },
   "Systems InspectorTests/InspectionItemIntakeTests.swift": {
-    "mtime": 1795019756.1884735,
-    "seen": 1795019830.5957189,
-    "ast_hash": "f7b3d4f33f25c8d8c9edfcf6a126c43e",
+    "mtime": 1796410583.4655795,
+    "seen": 1796410798.593156,
+    "ast_hash": "d5041891a261a0a326950ead40ec6c46",
     "semantic_hash": ""
   },
   "Systems InspectorTests/ReportExportTests.swift": {
@@ -330,51 +324,51 @@
     "semantic_hash": ""
   },
   "webapp/frontend/src/services/cloudkitQueryPage.test.ts": {
-    "mtime": 1793377756.2569983,
-    "seen": 1793377793.382654,
-    "ast_hash": "bb532a02da5771e2fc3a963972c34ece",
+    "mtime": 1795202706.298488,
+    "seen": 1795202730.08554,
+    "ast_hash": "a54074af7e8029117d1a19d9f86997d2",
     "semantic_hash": ""
   },
   "webapp/frontend/src/services/customerCodec.test.ts": {
-    "mtime": 1793377749.7149754,
-    "seen": 1793377793.382655,
-    "ast_hash": "965b5b6242c2257346e86c813f53f12c",
+    "mtime": 1796410571.6328368,
+    "seen": 1796410798.593183,
+    "ast_hash": "a9890a7dcdaf246114ff86c201519438",
     "semantic_hash": ""
   },
   "webapp/frontend/src/services/customerCodec.ts": {
-    "mtime": 1793377728.300973,
-    "seen": 1793377793.382655,
-    "ast_hash": "41e857ceeaeb45be9772eeda7529a2c3",
+    "mtime": 1796410566.7896063,
+    "seen": 1796410798.593184,
+    "ast_hash": "303e1d1c2e97a73a160fe9802f16fbe6",
     "semantic_hash": ""
   },
   "webapp/frontend/src/services/inspectionCodec.test.ts": {
-    "mtime": 1793377751.9181302,
-    "seen": 1793377793.382656,
-    "ast_hash": "24c255353b8519447c1c671cad146415",
+    "mtime": 1796410572.3380725,
+    "seen": 1796410798.593184,
+    "ast_hash": "07180fe1e5209ddf318835d52a72101c",
     "semantic_hash": ""
   },
   "webapp/frontend/src/services/inspectionCodec.ts": {
-    "mtime": 1793377730.242706,
-    "seen": 1793377793.382656,
-    "ast_hash": "fc4d61e2cfd436d7d178968480704d35",
+    "mtime": 1796410567.6513796,
+    "seen": 1796410798.593184,
+    "ast_hash": "2ede6ee751a8b26dfc18ac8ea685c60e",
     "semantic_hash": ""
   },
   "webapp/frontend/src/services/inspectionItemCodec.test.ts": {
-    "mtime": 1790606470.6117353,
-    "seen": 1790606600.323572,
-    "ast_hash": "12ef0f52915cd207226c1d08027c4cd5",
+    "mtime": 1796410572.7117093,
+    "seen": 1796410798.593185,
+    "ast_hash": "ff2ddfa0efc4b55c1cf6dfec15c28a8b",
     "semantic_hash": ""
   },
   "webapp/frontend/src/services/inspectionItemCodec.ts": {
-    "mtime": 1793377731.2132018,
-    "seen": 1793377793.382657,
-    "ast_hash": "37e5b81fbcb6efd657c3d3b4ae4f5639",
+    "mtime": 1796410568.126634,
+    "seen": 1796410798.593185,
+    "ast_hash": "a24b1f1de61f0e8a8087143c2e735199",
     "semantic_hash": ""
   },
   "CONTEXT.md": {
-    "mtime": 1794969023.2512572,
-    "seen": 1794970472.887483,
-    "ast_hash": "7dda4e2e875667a0a60b663e6daf6e78",
+    "mtime": 1796410097.3394876,
+    "seen": 1796410798.593199,
+    "ast_hash": "17a25bbff45961d7fe0c19f8d22952f5",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-08-27-multi-photo-inspection-item.md": {
@@ -492,15 +486,15 @@
     "semantic_hash": ""
   },
   "Systems InspectorTests/UserManagerPasswordTests.swift": {
-    "mtime": 1795002993.4638948,
-    "seen": 1795003054.697176,
-    "ast_hash": "22dda429aa23820479730604df02051b",
+    "mtime": 1795112291.5058863,
+    "seen": 1795112511.905997,
+    "ast_hash": "ff430268a09b73ad40b65f6b680f9d7a",
     "semantic_hash": ""
   },
   "Systems InspectorTests/UserManagerSessionTests.swift": {
-    "mtime": 1787967313.5452545,
-    "seen": 1789702315.400189,
-    "ast_hash": "442593fb4fb83f72c925e9f4a033245d",
+    "mtime": 1795174659.5024283,
+    "seen": 1795174834.4749272,
+    "ast_hash": "b8d15318e2bdca9155b32dedb6c9990f",
     "semantic_hash": ""
   },
   "Systems InspectorTests/ZipCodeLookupTests.swift": {
@@ -516,9 +510,9 @@
     "semantic_hash": ""
   },
   "webapp/frontend/src/services/cloudKitAdapter.ts": {
-    "mtime": 1792709303.2713664,
-    "seen": 1792709317.983284,
-    "ast_hash": "2a698b66f0ea09be13356cd9984a6b3f",
+    "mtime": 1796410571.346013,
+    "seen": 1796410798.5931818,
+    "ast_hash": "05bfc80142023d94fe51a3b088d99b63",
     "semantic_hash": ""
   },
   "webapp/frontend/src/services/load.test.ts": {
@@ -594,15 +588,15 @@
     "semantic_hash": "7a75d9135c48d6efaae6d65111f8e3b1"
   },
   "webapp/frontend/src/issue.test.ts": {
-    "mtime": 1788289465.5223503,
-    "seen": 1789702315.400196,
-    "ast_hash": "18beda63bb4812ea8e990aa23000f315",
+    "mtime": 1795181712.6381311,
+    "seen": 1795181740.106955,
+    "ast_hash": "db2103977f8428a2727a8999ead1f05c",
     "semantic_hash": ""
   },
   "webapp/frontend/src/issue.ts": {
-    "mtime": 1788289462.2640302,
-    "seen": 1789702315.400196,
-    "ast_hash": "b63506d721f89b590cb94bc3751ee838",
+    "mtime": 1795181708.65282,
+    "seen": 1795181740.106956,
+    "ast_hash": "eb9fccac37c27327a299dd5c5411d7e0",
     "semantic_hash": ""
   },
   "docs/adr/0011-web-inspectionitem-issue-paths.md": {
@@ -612,15 +606,15 @@
     "semantic_hash": ""
   },
   "Systems Inspector/AccountCreationViewController.swift": {
-    "mtime": 1794514348.4182541,
-    "seen": 1794514366.53059,
-    "ast_hash": "85ec562bbf1bfd304650a87e220c5bed",
+    "mtime": 1796410556.614537,
+    "seen": 1796410798.593109,
+    "ast_hash": "b884c80eb642c288402dec1386f8dae7",
     "semantic_hash": ""
   },
   "Systems Inspector/AccountLockoutManager.swift": {
-    "mtime": 1794514347.9199884,
-    "seen": 1794514366.530591,
-    "ast_hash": "e7ed977fe90cc01e5d5f8a30b0516896",
+    "mtime": 1796410549.2290497,
+    "seen": 1796410798.59311,
+    "ast_hash": "f260c62f05ad1ab2dbb070ffd7447b46",
     "semantic_hash": ""
   },
   "Systems Inspector/AnalyticsManager.swift": {
@@ -630,9 +624,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/AppDelegate.swift": {
-    "mtime": 1794514322.2455506,
-    "seen": 1794514366.530592,
-    "ast_hash": "af587ab7afe2169489b46aeece4fe56d",
+    "mtime": 1796416205.7399633,
+    "seen": 1796416295.2966201,
+    "ast_hash": "2766196bfa9e1c80c110f3c6cc8654d0",
     "semantic_hash": ""
   },
   "Systems Inspector/AppTheme.swift": {
@@ -690,9 +684,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/CoreDataManager.swift": {
-    "mtime": 1794516044.8569446,
-    "seen": 1794516051.301634,
-    "ast_hash": "709fdf0ca3975da5b1eafd49c5ccf7c7",
+    "mtime": 1796410518.012183,
+    "seen": 1796410798.593118,
+    "ast_hash": "5ca9380f2814e4b6ef166137470fe513",
     "semantic_hash": ""
   },
   "Systems Inspector/Customer+SiteDocuments.swift": {
@@ -702,9 +696,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/CustomerDetailsViewController.swift": {
-    "mtime": 1794548934.7672434,
-    "seen": 1794549144.731817,
-    "ast_hash": "e5ecd3c79aaa8576435d299bbf6d3a6f",
+    "mtime": 1796410532.8101313,
+    "seen": 1796410798.593119,
+    "ast_hash": "256417bff0bbdd33ecc60fc7020eec04",
     "semantic_hash": ""
   },
   "Systems Inspector/CustomerDirectoryViewController.swift": {
@@ -762,9 +756,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/ForgotPasswordViewController.swift": {
-    "mtime": 1794622565.7203736,
-    "seen": 1794622714.425036,
-    "ast_hash": "be078815ddb3611a24beb017c90dbd30",
+    "mtime": 1796410558.4933784,
+    "seen": 1796410798.5931258,
+    "ast_hash": "1116808fb45a6401664600e9095e34fe",
     "semantic_hash": ""
   },
   "Systems Inspector/HapticManager.swift": {
@@ -786,9 +780,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/ImageCacheManager.swift": {
-    "mtime": 1794623282.668467,
-    "seen": 1794623504.619127,
-    "ast_hash": "2483e938972d76d7dd8613f7a15d05bf",
+    "mtime": 1795204116.0974631,
+    "seen": 1795204195.176496,
+    "ast_hash": "188fc91e7fff0317f9d351fba089138a",
     "semantic_hash": ""
   },
   "Systems Inspector/InspectionFormViewModel.swift": {
@@ -804,9 +798,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/InspectionItem+PhotoExtension.swift": {
-    "mtime": 1794623292.1656952,
-    "seen": 1794623504.6191301,
-    "ast_hash": "b8b0e525c59b31d316d96c515914aa67",
+    "mtime": 1796410517.1407409,
+    "seen": 1796410798.5931299,
+    "ast_hash": "23c72696458e6d505232035663b61e18",
     "semantic_hash": ""
   },
   "Systems Inspector/InspectionItemFormState.swift": {
@@ -816,15 +810,15 @@
     "semantic_hash": ""
   },
   "Systems Inspector/InspectionItemFormViewController.swift": {
-    "mtime": 1795019715.4744418,
-    "seen": 1795019830.595694,
-    "ast_hash": "ef8591e65ddf2a7e5623c7106e47126e",
+    "mtime": 1796410529.7415073,
+    "seen": 1796410798.593131,
+    "ast_hash": "ed46def8a1db4bbe2cbc177b5543e754",
     "semantic_hash": ""
   },
   "Systems Inspector/InspectionItemIntake.swift": {
-    "mtime": 1795019711.4037151,
-    "seen": 1795019830.595694,
-    "ast_hash": "7ea8b3b8984ba5b6a4b0c8b81aa6c951",
+    "mtime": 1796410519.0437953,
+    "seen": 1796410798.593132,
+    "ast_hash": "39a5a59fd799d8a484e1e22f4c63b84e",
     "semantic_hash": ""
   },
   "Systems Inspector/InspectionPhotoStripView.swift": {
@@ -846,9 +840,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/LoginViewController.swift": {
-    "mtime": 1794622563.8533628,
-    "seen": 1794622714.425045,
-    "ast_hash": "93939c91da1501e0062e949e012199b6",
+    "mtime": 1795174658.4071434,
+    "seen": 1795174834.474894,
+    "ast_hash": "b844c3b5def16b8a20ffae078c30523b",
     "semantic_hash": ""
   },
   "Systems Inspector/MainTabBarController.swift": {
@@ -864,9 +858,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/PasswordRecoveryManager.swift": {
-    "mtime": 1795002850.1988676,
-    "seen": 1795003054.6971478,
-    "ast_hash": "8096370f4b88cf5d76522d3fa7d3e86d",
+    "mtime": 1795174291.8080595,
+    "seen": 1795174371.690521,
+    "ast_hash": "584c740a3bd6c0633177cb9f6e46ef1a",
     "semantic_hash": ""
   },
   "Systems Inspector/PerformanceOptimizer.swift": {
@@ -876,9 +870,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/ReportCriteria.swift": {
-    "mtime": 1795021574.2843351,
-    "seen": 1795021844.61709,
-    "ast_hash": "af29b7b597bce481c134c84c0e3f0abf",
+    "mtime": 1796410543.341785,
+    "seen": 1796410798.5931368,
+    "ast_hash": "0a849394390ea3638cf9d5cae8631ab6",
     "semantic_hash": ""
   },
   "Systems Inspector/ReportFromInspections.swift": {
@@ -924,15 +918,15 @@
     "semantic_hash": ""
   },
   "Systems Inspector/ReportViewController.swift": {
-    "mtime": 1795021587.4972425,
-    "seen": 1795021844.617095,
-    "ast_hash": "400715864c5c3b5dd41333c6d7802ad4",
+    "mtime": 1796410536.187722,
+    "seen": 1796410798.593141,
+    "ast_hash": "61ec5c744111a0749be3efcde88cb2d0",
     "semantic_hash": ""
   },
   "Systems Inspector/SceneDelegate.swift": {
-    "mtime": 1794514344.3984303,
-    "seen": 1794514366.530624,
-    "ast_hash": "126bd88310533a09f0a7e2ac2dfa9100",
+    "mtime": 1796416204.6793292,
+    "seen": 1796416295.296649,
+    "ast_hash": "de7de7ae384c0cc3074256a6d06aa3e8",
     "semantic_hash": ""
   },
   "Systems Inspector/SettingsViewController.swift": {
@@ -942,9 +936,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/SiteDocumentFile.swift": {
-    "mtime": 1788277023.088403,
-    "seen": 1789702315.4001741,
-    "ast_hash": "b72b88a4f3278eef58be239c88d4494e",
+    "mtime": 1796416198.743108,
+    "seen": 1796416295.296652,
+    "ast_hash": "25b249ea1e7f3a53b23e99b3eaba75a7",
     "semantic_hash": ""
   },
   "Systems Inspector/SiteRacking.swift": {
@@ -954,9 +948,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/SiteRackingViewController.swift": {
-    "mtime": 1795016561.779636,
-    "seen": 1795016642.155814,
-    "ast_hash": "913b67f5dc133b13dcf17226a51aff46",
+    "mtime": 1796416201.1021311,
+    "seen": 1796416295.296654,
+    "ast_hash": "8554aaa6dc624cb266afe6bde3ae294d",
     "semantic_hash": ""
   },
   "Systems Inspector/SkeletonView.swift": {
@@ -990,9 +984,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/UserManager.swift": {
-    "mtime": 1795002841.80482,
-    "seen": 1795003054.69716,
-    "ast_hash": "b1726df9ff71c30701c762ea4f4f48c0",
+    "mtime": 1795174655.6404886,
+    "seen": 1795174834.47491,
+    "ast_hash": "e69e4b343aa764b5cb2a8bb3e7436de2",
     "semantic_hash": ""
   },
   "Systems Inspector/ZipCodeLookup.swift": {
@@ -1212,9 +1206,9 @@
     "semantic_hash": ""
   },
   "Systems InspectorTests/SessionCustomerFetchTests.swift": {
-    "mtime": 1794548963.9207213,
-    "seen": 1794549144.731858,
-    "ast_hash": "58fae79e3eb3c879f08172e9ff052ab3",
+    "mtime": 1796416207.868552,
+    "seen": 1796416295.296672,
+    "ast_hash": "522ef18f3a690d00569f8937979dabb8",
     "semantic_hash": ""
   },
   "Systems Inspector/DeleteAccount.swift": {
@@ -1284,9 +1278,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/CustomerSearchIndex.swift": {
-    "mtime": 1793584859.4754472,
-    "seen": 1793584957.313261,
-    "ast_hash": "90127d1bd0df8432b0022d063a8f3955",
+    "mtime": 1796416197.7273242,
+    "seen": 1796416295.29663,
+    "ast_hash": "96f812a7f65946bbeca23b807f1f98b4",
     "semantic_hash": ""
   },
   "Systems InspectorTests/CustomerSearchIndexTests.swift": {
@@ -1308,15 +1302,15 @@
     "semantic_hash": ""
   },
   "Systems Inspector/SessionOpening.swift": {
-    "mtime": 1794970329.4555364,
-    "seen": 1794970472.887427,
-    "ast_hash": "226c7500f8507705f47fbb0d3d1484dc",
+    "mtime": 1795174653.6576438,
+    "seen": 1795174834.474903,
+    "ast_hash": "8268ba7bdfcdbbc6bdb0aa21acfc392e",
     "semantic_hash": ""
   },
   "Systems InspectorTests/SessionOpeningTests.swift": {
-    "mtime": 1795002902.8283489,
-    "seen": 1795003054.6971729,
-    "ast_hash": "281bf02a42bc927dce178862af644121",
+    "mtime": 1795174773.3215756,
+    "seen": 1795174834.474924,
+    "ast_hash": "f74b113f887b75a38d35804e3e3396f7",
     "semantic_hash": ""
   },
   "docs/adr/0022-session-starts-before-the-claim-says-so.md": {
@@ -1389,6 +1383,66 @@
     "mtime": 1795021781.3215308,
     "seen": 1795021844.617116,
     "ast_hash": "0b747a67f0953c3e56db59cca641e851",
+    "semantic_hash": ""
+  },
+  "docs/adr/0027-email-lock-inside-session-opening.md": {
+    "mtime": 1795112551.7301428,
+    "seen": 1795174371.69061,
+    "ast_hash": "392f03dad122cfc98dfffe752fa001ec",
+    "semantic_hash": ""
+  },
+  "Systems Inspector/SecretScreenCover.swift": {
+    "mtime": 1796410554.6942074,
+    "seen": 1796410798.593142,
+    "ast_hash": "8c00a16193996fd862f7adfd7fc65e35",
+    "semantic_hash": ""
+  },
+  "Systems InspectorTests/AccountLockoutManagerTests.swift": {
+    "mtime": 1796410609.738505,
+    "seen": 1796410798.593151,
+    "ast_hash": "5ff00b696cf960b00083c7d7c11d7359",
+    "semantic_hash": ""
+  },
+  "Systems InspectorTests/ReportInspectionQueryTests.swift": {
+    "mtime": 1796410587.6133823,
+    "seen": 1796410798.5931609,
+    "ast_hash": "239465c55781c91425825186da9faf36",
+    "semantic_hash": ""
+  },
+  "webapp/frontend/src/services/stamp.test.ts": {
+    "mtime": 1796410565.8589468,
+    "seen": 1796410798.59319,
+    "ast_hash": "dcd267b0938a309ce0b06949fcd53ee0",
+    "semantic_hash": ""
+  },
+  "webapp/frontend/src/services/stamp.ts": {
+    "mtime": 1796410564.0266297,
+    "seen": 1796410798.59319,
+    "ast_hash": "480bac1a5f1b2541a4b7c048ea097cc1",
+    "semantic_hash": ""
+  },
+  "docs/adr/0029-strict-concurrency-starts-on-leaf-files.md": {
+    "mtime": 1796409704.8458765,
+    "seen": 1796410798.593216,
+    "ast_hash": "bccd47f1f49aa89be2c354e4f93daadb",
+    "semantic_hash": ""
+  },
+  "docs/adr/0030-a-missing-stamp-is-not-visible.md": {
+    "mtime": 1796410099.487842,
+    "seen": 1796410798.5932171,
+    "ast_hash": "848d2ad42fb3152c1d9aef045927a7e3",
+    "semantic_hash": ""
+  },
+  "docs/adr/0031-the-photo-tally-is-a-stored-count.md": {
+    "mtime": 1796410100.8312242,
+    "seen": 1796410798.5932171,
+    "ast_hash": "f4e70488ffa0a3a044b64ef144a06844",
+    "semantic_hash": ""
+  },
+  "Systems InspectorTests/SiteDocumentFileTests.swift": {
+    "mtime": 1796416216.1070452,
+    "seen": 1796416295.296674,
+    "ast_hash": "0a942cdc7646e26a81f2b5d7903b34ae",
     "semantic_hash": ""
   }
 }

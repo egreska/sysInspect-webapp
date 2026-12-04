@@ -13,8 +13,8 @@ A condition from a fixed hierarchy (parent, optional child, optional grandchild)
 _Avoid_: damage, finding, defect, DamageComponent, Flag map
 
 **Report**:
-An exported PDF or CSV of one or more Inspections. Callers pick Inspections; ReportFromInspections turns that selection into Report. Report itself takes snapshots, not entities.
-_Avoid_: export, package, document, ReportViewController hop
+An exported PDF or CSV of one or more Inspections. Callers pick Inspections; ReportFromInspections turns that selection into Report. The Inspections a caller can pick are the ones with this Session's Stamp. An Inspection with no Stamp is not a choice. Report itself takes snapshots, not entities.
+_Avoid_: export, package, document, ReportViewController hop, every Inspection in the store, unstamped Inspection
 
 **Importance**:
 How urgently an InspectionItem needs attention: Needs immediate attention, or Monitor. Critical means Needs immediate attention; a missing value, Repair, Urgent, or any other word means Monitor.
@@ -29,7 +29,7 @@ The in-memory form for one InspectionItem (location, Importance, issues, photos)
 _Avoid_: ViewModel, mapper, draft, InspectionFormViewController, InspectionItemEditViewController
 
 **Customer**:
-The company site an Inspector inspects. A Customer, its Inspections, and their InspectionItems are visible only to the Inspector whose Session stamped them, and device search shows that Customer's name and site only while this Session exists.
+The company site an Inspector inspects. A Customer, its Inspections, and their InspectionItems carry a Stamp. Device search shows that Customer's name and site only while this Session exists.
 _Avoid_: account, client, company account
 
 **CustomerFormState**:
@@ -63,6 +63,10 @@ _Avoid_: mapper, AddCustomerViewController, EditCustomerViewController
 **Session**:
 The logged-in user's id on iOS, owned by UserManager. The Create Account button starts one. Entity `userId` attributes are data stamped from session, not session itself. Password writes (create, change, reset) go through UserManager. Screens do not read `currentUserEmail` or `isLoggedIn`. Wipe uses verify-without-login, not `authenticateUser`. Wipe ends Session through UserManager.
 _Avoid_: Account, CoreDataManager.currentUserID, PasswordRecoveryManager hashing, duplicate PBKDF2, UserDefaults Session keys outside UserManager, LastUser
+
+**Stamp**:
+The Session's user id written on a Customer, Inspection, or InspectionItem. This phone shows a record only when the Stamp is this Session. The web shows a record that has a Stamp and does not learn the Session id. A record with no Stamp is not visible on either.
+_Avoid_: Apple ID, CloudKit user record name, Inspector
 
 **Security Answer**:
 A secret that travels with the Session to the Inspector's other phones and resets its password. It is not an inspection record. The question text is only the prompt. A wrong guess counts toward that phone's Email lock.

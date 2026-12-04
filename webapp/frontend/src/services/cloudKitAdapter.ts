@@ -4,12 +4,13 @@ import { fetchRecord, inspectionItemQueryFilters, inspectionQueryFilters, queryR
 import { decodeCustomer } from './customerCodec';
 import { decodeInspection } from './inspectionCodec';
 import { decodeInspectionItem } from './inspectionItemCodec';
+import { recordHasStamp, selectStamped } from './stamp';
 
 export const cloudKitAdapter: LoadAdapter = {
   async customers() {
     try {
       const { records, stoppedEarly } = await queryRecords('CD_Customer');
-      return { rows: records.map(decodeCustomer), stoppedEarly };
+      return { rows: selectStamped(records, decodeCustomer), stoppedEarly };
     } catch (err) {
       logger.error('CloudKit customers failed', err);
       throw err;
@@ -18,7 +19,7 @@ export const cloudKitAdapter: LoadAdapter = {
 
   async customer(id) {
     const record = await fetchRecord(id, 'CD_Customer');
-    if (!record) return null;
+    if (!record || !recordHasStamp(record.fields)) return null;
     return decodeCustomer(record);
   },
 
@@ -26,7 +27,7 @@ export const cloudKitAdapter: LoadAdapter = {
     try {
       const filters = customerId ? inspectionQueryFilters(customerId) : [];
       const { records, stoppedEarly } = await queryRecords('CD_Inspection', filters);
-      return { rows: records.map(decodeInspection), stoppedEarly };
+      return { rows: selectStamped(records, decodeInspection), stoppedEarly };
     } catch (err) {
       logger.error('CloudKit inspections failed', err);
       throw err;
@@ -35,7 +36,7 @@ export const cloudKitAdapter: LoadAdapter = {
 
   async inspection(id) {
     const record = await fetchRecord(id, 'CD_Inspection');
-    if (!record) return null;
+    if (!record || !recordHasStamp(record.fields)) return null;
     return decodeInspection(record);
   },
 
@@ -45,7 +46,7 @@ export const cloudKitAdapter: LoadAdapter = {
         'CD_InspectionItem',
         inspectionItemQueryFilters(inspectionId)
       );
-      return { rows: records.map(decodeInspectionItem), stoppedEarly };
+      return { rows: selectStamped(records, decodeInspectionItem), stoppedEarly };
     } catch (err) {
       logger.error('CloudKit inspection items failed', err);
       throw err;

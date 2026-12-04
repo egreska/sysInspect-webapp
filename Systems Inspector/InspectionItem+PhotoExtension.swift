@@ -24,12 +24,22 @@ extension InspectionItem {
         return NSPredicate(format: clauses)
     }
 
+    /// Stored tally. A missing value has not been filled in, and callers omit the label.
     var photoCount: Int {
+        storedPhotoCount?.intValue ?? 0
+    }
+
+    func fillStoredPhotoCountIfNeeded() {
+        guard storedPhotoCount == nil else { return }
+        refreshStoredPhotoCount()
+    }
+
+    func refreshStoredPhotoCount() {
         var count = 0
         for index in 0..<Self.maxPhotoCount where hasPhoto(at: index) {
             count += 1
         }
-        return count
+        storedPhotoCount = NSNumber(value: count)
     }
 
     var hasPhoto: Bool {
@@ -50,6 +60,7 @@ extension InspectionItem {
             }
             setValue(nil, forKey: Self.photoURLKeys[index])
         }
+        storedPhotoCount = NSNumber(value: limited.count)
         clearPhotoCache()
     }
 
@@ -86,6 +97,7 @@ extension InspectionItem {
         if storedBytes {
             clearPhotoCache()
         }
+        refreshStoredPhotoCount()
         return remove
     }
 

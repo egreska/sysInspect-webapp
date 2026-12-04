@@ -1,5 +1,6 @@
 import type { Inspection } from '../types';
 import { extractRecordName } from './recordName';
+import { stampField } from './stamp';
 
 export type InspectionCloudKitRecord = {
   recordName: string;
@@ -22,7 +23,7 @@ const inspectionField = {
   customer: 'CD_customer',
 } as const;
 
-export const inspectionDesiredKeys = Object.values(inspectionField);
+export const inspectionDesiredKeys = [...Object.values(inspectionField), stampField];
 
 export function decodeInspection(record: InspectionCloudKitRecord): Inspection {
   const fields = record.fields;

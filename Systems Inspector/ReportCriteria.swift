@@ -121,6 +121,60 @@ enum ReportOrder {
     }
 }
 
+enum ReportInspectionQuery {
+    static func predicate(
+        sessionUserId: UUID?,
+        filters: [Filter],
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> NSPredicate {
+        guard let sessionUserId else {
+            return NSPredicate(value: false)
+        }
+        var parts: [NSPredicate] = [
+            NSPredicate(format: "userId == %@", sessionUserId as CVarArg)
+        ]
+        for filter in filters {
+            switch filter.key {
+            case "customer":
+                parts.append(NSPredicate(format: "customer.name CONTAINS[cd] %@", filter.value))
+            case "date":
+                if let pred = datePredicate(for: filter.value, now: now, calendar: calendar) {
+                    parts.append(pred)
+                }
+            case "inspector":
+                parts.append(NSPredicate(format: "inspectorName CONTAINS[cd] %@", filter.value))
+            default:
+                break
+            }
+        }
+        return NSCompoundPredicate(andPredicateWithSubpredicates: parts)
+    }
+
+    private static func datePredicate(for value: String, now: Date, calendar: Calendar) -> NSPredicate? {
+        switch value {
+        case "7days":
+            guard let start = calendar.date(byAdding: .day, value: -7, to: now) else { return nil }
+            return NSPredicate(format: "date >= %@ AND date <= %@", start as NSDate, now as NSDate)
+        case "30days":
+            guard let start = calendar.date(byAdding: .day, value: -30, to: now) else { return nil }
+            return NSPredicate(format: "date >= %@ AND date <= %@", start as NSDate, now as NSDate)
+        case let v where v.hasPrefix("custom:"):
+            let parts = v.split(separator: ":")
+            guard parts.count >= 3 else { return nil }
+            guard let start = DateFormatters.date(from: String(parts[1]), using: DateFormatters.isoDate),
+                  let end = DateFormatters.date(from: String(parts[2]), using: DateFormatters.isoDate) else { return nil }
+            let endOfDay = calendar.date(byAdding: .day, value: 1, to: end) ?? end
+            return NSPredicate(format: "date >= %@ AND date < %@", start as NSDate, endOfDay as NSDate)
+        default:
+            guard let date = DateFormatters.date(from: value, using: DateFormatters.isoDate) else { return nil }
+            return NSPredicate(format: "date >= %@ AND date < %@",
+                              date as NSDate,
+                              date.addingTimeInterval(86400) as NSDate)
+        }
+    }
+}
+
 struct Filter: Codable, Equatable {
     let key: String
     let value: String

@@ -35,7 +35,6 @@ final class PasswordRecoveryManagerTests: XCTestCase {
     
     private func clearSecurityQuestion(for email: String) {
         sut.clearSecurityQuestion(for: email)
-        AccountLockoutManager.shared.manuallyUnlock(email: email)
     }
 
     private func legacyHash(_ answer: String) -> String {
@@ -58,26 +57,6 @@ final class PasswordRecoveryManagerTests: XCTestCase {
         
         // Then: Should have at least 5 questions
         XCTAssertGreaterThanOrEqual(PasswordRecoveryManager.availableQuestions.count, 5)
-    }
-    
-    func testHasSecurityQuestionInitiallyFalse() {
-        // Given: Email without security question
-        
-        // When: Checking if has security question
-        let hasQuestion = sut.hasSecurityQuestion(for: testEmail)
-        
-        // Then: Should be false
-        XCTAssertFalse(hasQuestion, "Should not have security question initially")
-    }
-    
-    func testGetSecurityQuestionReturnsNilInitially() {
-        // Given: Email without security question
-        
-        // When: Getting security question
-        let question = sut.getSecurityQuestion(for: testEmail)
-        
-        // Then: Should be nil
-        XCTAssertNil(question, "Should not have security question initially")
     }
     
     func testNewSecurityAnswerMustBeEightCharactersAfterTrim() {

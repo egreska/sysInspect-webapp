@@ -31,25 +31,3 @@ describe('Issue.labels', () => {
     ]);
   });
 });
-
-describe('Issue Flag conversion', () => {
-  it('infers ancestor flags from a leaf path', () => {
-    const flags = Issue.flagsFromPaths([damage]);
-    expect(flags.upright).toBe(true);
-    expect(flags.uprightFrontDamage).toBe(true);
-    expect(flags.uprightRearDamage).toBe(false);
-    expect(flags.beam).toBe(false);
-  });
-
-  it('sets only the parent flag for a parent path', () => {
-    const flags = Issue.flagsFromPaths([upright]);
-    expect(flags.upright).toBe(true);
-    expect(flags.uprightFrontDamage).toBe(false);
-  });
-
-  it('round-trips flags through selected paths', () => {
-    const flags = Issue.flagsFromPaths([damage, bracingHorizontal]);
-    const restored = Issue.selectedPaths(flags);
-    expect(Issue.flagsFromPaths(restored)).toEqual(flags);
-  });
-});

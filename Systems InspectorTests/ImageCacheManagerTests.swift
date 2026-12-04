@@ -59,29 +59,6 @@ final class ImageCacheManagerTests: XCTestCase {
         XCTAssertNil(sut.getImageFromMemory(forKey: testKey))
     }
 
-    func testGetImageDecodesDataIntoMemory() {
-        let expectation = expectation(description: "Decode into memory")
-
-        sut.getImage(forKey: testKey, data: jpegData(from: testImage)) { image in
-            XCTAssertNotNil(image)
-            expectation.fulfill()
-        }
-
-        waitForExpectations(timeout: 2.0)
-        XCTAssertNotNil(sut.getImageFromMemory(forKey: testKey))
-    }
-
-    func testGetImageMissesWhenMemoryIsEmpty() {
-        let expectation = expectation(description: "Memory miss")
-
-        sut.getImage(forKey: testKey) { image in
-            XCTAssertNil(image)
-            expectation.fulfill()
-        }
-
-        waitForExpectations(timeout: 2.0)
-    }
-
     func testRemoveImageDropsMemoryAndThumbnail() {
         sut.cacheImage(testImage, forKey: testKey)
         let thumbExpectation = expectation(description: "Thumbnail")
@@ -108,18 +85,6 @@ final class ImageCacheManagerTests: XCTestCase {
 
         waitForExpectations(timeout: 2.0)
         XCTAssertNil(sut.getImageFromMemory(forKey: testKey))
-    }
-
-    func testMemoryClearStaysAMiss() {
-        sut.cacheImage(testImage, forKey: testKey)
-        sut.clearMemoryCache()
-
-        let expectation = expectation(description: "Still a miss")
-        sut.getImage(forKey: testKey) { image in
-            XCTAssertNil(image)
-            expectation.fulfill()
-        }
-        waitForExpectations(timeout: 2.0)
     }
 
     func testPerformanceCachingImages() {

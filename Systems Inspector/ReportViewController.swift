@@ -251,31 +251,6 @@ class ReportViewController: UIViewController {
         }
     }
     
-    private static func datePredicate(for value: String) -> NSPredicate? {
-        let cal = Calendar.current
-        let now = Date()
-        switch value {
-        case "7days":
-            guard let start = cal.date(byAdding: .day, value: -7, to: now) else { return nil }
-            return NSPredicate(format: "date >= %@ AND date <= %@", start as NSDate, now as NSDate)
-        case "30days":
-            guard let start = cal.date(byAdding: .day, value: -30, to: now) else { return nil }
-            return NSPredicate(format: "date >= %@ AND date <= %@", start as NSDate, now as NSDate)
-        case let v where v.hasPrefix("custom:"):
-            let parts = v.split(separator: ":")
-            guard parts.count >= 3 else { return nil }
-            guard let start = DateFormatters.date(from: String(parts[1]), using: DateFormatters.isoDate),
-                  let end = DateFormatters.date(from: String(parts[2]), using: DateFormatters.isoDate) else { return nil }
-            let endOfDay = cal.date(byAdding: .day, value: 1, to: end) ?? end
-            return NSPredicate(format: "date >= %@ AND date < %@", start as NSDate, endOfDay as NSDate)
-        default:
-            guard let date = DateFormatters.date(from: value, using: DateFormatters.isoDate) else { return nil }
-            return NSPredicate(format: "date >= %@ AND date < %@",
-                              date as NSDate,
-                              date.addingTimeInterval(86400) as NSDate)
-        }
-    }
-    
     private func removeFilter(at index: Int) {
         guard index < activeFilters.count else { return }
         activeFilters.remove(at: index)
@@ -288,26 +263,10 @@ class ReportViewController: UIViewController {
         tableView.reloadData()
         
         let fetchRequest: NSFetchRequest<Inspection> = Inspection.fetchRequest()
-        if !activeFilters.isEmpty {
-            var predicates: [NSPredicate] = []
-            for filter in activeFilters {
-                switch filter.key {
-                case "customer":
-                    predicates.append(NSPredicate(format: "customer.name CONTAINS[cd] %@", filter.value))
-                case "date":
-                    if let pred = Self.datePredicate(for: filter.value) {
-                        predicates.append(pred)
-                    }
-                case "inspector":
-                    predicates.append(NSPredicate(format: "inspectorName CONTAINS[cd] %@", filter.value))
-                default:
-                    break
-                }
-            }
-            if !predicates.isEmpty {
-                fetchRequest.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: predicates)
-            }
-        }
+        fetchRequest.predicate = ReportInspectionQuery.predicate(
+            sessionUserId: UserManager.shared.sessionUserId,
+            filters: activeFilters
+        )
         CoreDataManager.shared.performBackgroundTask { [weak self] context in
             guard let self = self else { return }
             do {

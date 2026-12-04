@@ -129,7 +129,7 @@ class LoginViewController: UIViewController {
         )
         
         // Check if user is already logged in
-        if UserManager.shared.isUserLoggedIn() {
+        if SessionOpening.live.sessionAlreadyOpen() {
             transitionToMainApp()
         }
     }
@@ -424,8 +424,8 @@ class LoginViewController: UIViewController {
             return
         }
         
-        guard UserManager.shared.lastUserId != nil else {
-            showAlert(title: "No Account", message: "Please log in with email and password first to enable biometric authentication.")
+        if let notice = SessionOpening.live.noticeBeforeBiometricPrompt() {
+            showAlert(title: notice.title, message: notice.message)
             return
         }
 
@@ -464,17 +464,19 @@ class LoginViewController: UIViewController {
                     self.isAuthenticating = false
                     
                     if success {
-                        HapticManager.success()
                         #if DEBUG
                         print("🔵 LoginViewController: Biometric authentication successful")
                         #endif
-                        if UserManager.shared.completeBiometricLogin() {
-                            Task {
+                        Task {
+                            let outcome = await SessionOpening.live.resumeFromLastUser()
+                            switch outcome {
+                            case .started:
+                                HapticManager.success()
                                 await self.performSuccessfulLogin()
+                            case .refused(let notice):
+                                HapticManager.error()
+                                self.showAlert(title: notice.title, message: notice.message)
                             }
-                        } else {
-                            HapticManager.error()
-                            self.showAlert(title: "Authentication Failed", message: "No account is available for biometric login.")
                         }
                     } else {
                         HapticManager.error()

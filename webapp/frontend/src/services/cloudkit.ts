@@ -17,30 +17,6 @@ export { extractRecordName } from './recordName';
  * - Environment: defaults to development (Xcode debug builds)
  */
 
-/**
- * Continue paging while CloudKit gives a continuation marker.
- * `moreComing` is optional in CloudKit JS; treating a missing flag as "done"
- * dropped every page after the first (resultsLimit 100).
- */
-export function shouldFetchNextQueryPage(response: {
-  moreComing?: boolean;
-  continuationMarker?: unknown;
-}): boolean {
-  if (response.moreComing === false) return false;
-  return response.continuationMarker != null;
-}
-
-export const QUERY_PAGE_GUARD = 50;
-
-/** True when the page guard, not CloudKit, is what ends the list. */
-export function queryHitPageGuard(
-  pages: number,
-  response: { moreComing?: boolean; continuationMarker?: unknown },
-  maxPages = QUERY_PAGE_GUARD
-): boolean {
-  return pages >= maxPages && shouldFetchNextQueryPage(response);
-}
-
 declare global {
   interface Window {
     CloudKit?: CloudKitGlobal;
@@ -413,6 +389,26 @@ export function triggerSignOut(): void {
   }
 }
 
+const QUERY_PAGE_GUARD = 50;
+
+/**
+ * Continue paging while CloudKit gives a continuation marker.
+ * `moreComing` is optional in CloudKit JS; treating a missing flag as "done"
+ * dropped every page after the first (resultsLimit 100).
+ */
+function shouldFetchNextQueryPage(response: {
+  moreComing?: boolean;
+  continuationMarker?: unknown;
+}): boolean {
+  if (response.moreComing === false) return false;
+  return response.continuationMarker != null;
+}
+
+type PerformQuery = (
+  query: CloudKitQuery,
+  options?: CloudKitQueryOptions
+) => Promise<CloudKitQueryResponse> | CloudKitQueryResponse;
+
 /**
  * Query records from CloudKit Private Database (Core Data + CloudKit zone).
  * CloudKit JS: database.performQuery(query, options?)
@@ -423,9 +419,12 @@ export async function queryRecords(
   recordType: string,
   filters: Array<{ fieldName: string; comparator: string; fieldValue: { value: unknown } }> = [],
   sortBy?: { fieldName: string; ascending: boolean },
-  resultsLimit = 100
+  resultsLimit = 100,
+  performQuery?: PerformQuery
 ): Promise<{ records: CloudKitRecord[]; stoppedEarly: boolean }> {
-  const db = getContainer().privateCloudDatabase;
+  const runQuery: PerformQuery =
+    performQuery ??
+    ((query, options) => getContainer().privateCloudDatabase.performQuery(query, options));
 
   const allRecords: CloudKitRecord[] = [];
   let marker: unknown = null;
@@ -448,7 +447,7 @@ export async function queryRecords(
 
     let response: CloudKitQueryResponse;
     try {
-      response = await Promise.resolve(db.performQuery(query, options));
+      response = await Promise.resolve(runQuery(query, options));
     } catch (err) {
       const msg = extractCloudKitError(err);
       logger.error(`CloudKit performQuery failed for ${recordType}: ${msg}`, err);
@@ -465,7 +464,7 @@ export async function queryRecords(
       }
     }
     if (!shouldFetchNextQueryPage(response)) break;
-    if (queryHitPageGuard(pages, response)) {
+    if (pages >= QUERY_PAGE_GUARD) {
       stoppedEarly = true;
       break;
     }
@@ -478,12 +477,12 @@ export async function queryRecords(
 
 /**
  * Fetch a single record by recordName from the Private Database Core Data zone.
- * Tries CloudKit JS fetchRecords first; if that API rejects, scans the type via performQuery.
- * A scan that stops early without the record returns null.
+ * Tries CloudKit JS fetchRecords first; if that API rejects, queries that one type.
+ * A list that stops early without the record returns null.
  */
 export async function fetchRecord(
   recordName: string,
-  recordType?: string
+  recordType: string
 ): Promise<CloudKitRecord | null> {
   if (!recordName) return null;
 
@@ -491,27 +490,20 @@ export async function fetchRecord(
   if (byName.ok) {
     const fetched = byName.record;
     if (!fetched) return null;
-    if (!recordType || !fetched.recordType || fetched.recordType === recordType) {
+    if (!fetched.recordType || fetched.recordType === recordType) {
       return fetched;
     }
     logger.warn(`[CloudKit] fetchRecord: ${recordName} is ${fetched.recordType}, expected ${recordType}`);
     return null;
   }
 
-  const types = recordType
-    ? [recordType]
-    : ['CD_Customer', 'CD_Inspection', 'CD_InspectionItem'];
-
-  for (const rt of types) {
-    const { records, stoppedEarly } = await queryRecords(rt, [], undefined, 100);
-    const match = records.find((r) => r.recordName === recordName);
-    if (match) {
-      logger.debug(`[CloudKit] fetchRecord found record as ${rt} via query fallback`);
-      return match;
-    }
-    if (stoppedEarly) break;
+  const { records } = await queryRecords(recordType, [], undefined, 100);
+  const match = records.find((r) => r.recordName === recordName);
+  if (match) {
+    logger.debug(`[CloudKit] fetchRecord found record as ${recordType} via query fallback`);
+    return match;
   }
-  logger.warn(`[CloudKit] fetchRecord: not found in types ${types.join(', ')}`);
+  logger.warn(`[CloudKit] fetchRecord: not found in ${recordType}`);
   return null;
 }
 

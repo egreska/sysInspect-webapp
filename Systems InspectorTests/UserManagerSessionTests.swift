@@ -101,9 +101,4 @@ final class UserManagerSessionTests: XCTestCase {
         )
     }
 
-    func testCompleteBiometricLoginFailsWithoutLastUser() {
-        XCTAssertNil(UserManager.shared.lastUserId)
-        XCTAssertFalse(UserManager.shared.completeBiometricLogin())
-        XCTAssertNil(UserManager.shared.sessionUserId)
-    }
 }

@@ -158,13 +158,12 @@ final class UserManagerPasswordTests: XCTestCase {
         XCTAssertNil(user.passwordHash)
     }
 
-    func testMissingSecretWaitsAndDoesNotCountAsAWrongPassword() async {
+    func testMissingSecretWaits() async {
         _ = makeActiveUser(email: "wait@example.com")
         let outcome = await UserManager.shared.checkPassword("Secret1a", forEmail: "wait@example.com", in: context)
         guard case .waiting = outcome else {
             return XCTFail("Expected waiting")
         }
-        XCTAssertEqual(AccountLockoutManager.shared.getFailedAttempts(email: "wait@example.com"), 0)
     }
 
     func testKeychainStoreRoundTripsASynchronizedSecret() {

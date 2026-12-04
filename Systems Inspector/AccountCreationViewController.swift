@@ -81,6 +81,7 @@ class AccountCreationViewController: UIViewController {
         let textField = UITextField()
         textField.placeholder = "Your Answer (for password recovery)"
         textField.borderStyle = .roundedRect
+        textField.isSecureTextEntry = true
         textField.autocapitalizationType = .none
         textField.font = AppTheme.font(.body)
         textField.adjustsFontForContentSizeCategory = true
@@ -120,11 +121,23 @@ class AccountCreationViewController: UIViewController {
     private var selectedSecurityQuestion: String?
 
     // MARK: - Lifecycle
+    private let secretCover = SecretScreenCover()
+
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
         setupActions()
         setupKeyboardHandling()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        secretCover.start(on: self)
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        secretCover.stop()
     }
 
     // MARK: - UI Setup
@@ -392,6 +405,7 @@ class AccountCreationViewController: UIViewController {
     
     // MARK: - Cleanup
     deinit {
+        secretCover.stop()
         NotificationCenter.default.removeObserver(self)
     }
 }

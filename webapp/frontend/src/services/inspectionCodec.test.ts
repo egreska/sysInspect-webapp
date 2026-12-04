@@ -55,6 +55,7 @@ describe('decodeInspection', () => {
       CD_date: '2026-08-01T12:00:00Z',
       CD_inspectorName: 'Jordan',
       CD_customer: 'cust-1',
+      CD_userId: '11111111-1111-1111-1111-111111111111',
     };
     const fields: Record<string, string> = {};
     for (const key of inspectionDesiredKeys) {

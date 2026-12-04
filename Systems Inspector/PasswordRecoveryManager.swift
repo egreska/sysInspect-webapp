@@ -8,7 +8,6 @@
 
 import Foundation
 import CoreData
-import CryptoKit
 
 /// Manages password recovery functionality
 class PasswordRecoveryManager {
@@ -51,23 +50,7 @@ class PasswordRecoveryManager {
         guard let question = secret.securityQuestion, !question.isEmpty else { return .unavailable }
         return .question(question)
     }
-    
-    func getSecurityQuestion(for email: String) -> String? {
-        getSecurityQuestion(for: email, in: loadedSharedContext())
-    }
 
-    func getSecurityQuestion(for email: String, in context: NSManagedObjectContext?) -> String? {
-        guard case .question(let question) = recoveryState(for: email, in: context) else { return nil }
-        return question
-    }
-    
-    func lockMessage(for email: String) -> String? {
-        let lockout = AccountLockoutManager.shared
-        guard lockout.isAccountLocked(email: email) else { return nil }
-        let remaining = lockout.formatRemainingTime(lockout.getRemainingLockoutTime(email: email))
-        return "Too many failed attempts. Try again in \(remaining)."
-    }
-    
     func clearSecurityQuestion(for email: String) {
         clearSecurityQuestion(for: email, in: loadedSharedContext())
     }
@@ -88,19 +71,6 @@ class PasswordRecoveryManager {
         clearDefaults(for: normalized)
     }
 
-    /// Check if user has security question set up
-    func hasSecurityQuestion(for email: String) -> Bool {
-        hasSecurityQuestion(for: email, in: loadedSharedContext())
-    }
-
-    func hasSecurityQuestion(for email: String, in context: NSManagedObjectContext?) -> Bool {
-        guard let context else { return false }
-        let normalized = email.lowercased()
-        guard let user = fetchUser(email: normalized, in: context), let userId = user.id else { return false }
-        UserManager.shared.absorbSyncedSecrets(for: user, defaults: .standard, in: context)
-        return UserManager.shared.secrets.load(userId: userId)?.hasSecurityAnswer == true
-    }
-
     /// Copy a phone-only answer into the Keychain once. A secret that already has an answer keeps it.
     func adoptPhoneAnswers() {
         guard let context = loadedSharedContext() else { return }
@@ -115,145 +85,6 @@ class PasswordRecoveryManager {
     func adoptPhoneAnswer(for email: String, in context: NSManagedObjectContext) {
         guard let user = fetchUser(email: email.lowercased(), in: context) else { return }
         UserManager.shared.absorbSyncedSecrets(for: user, defaults: .standard, in: context)
-    }
-    
-    // MARK: - Password Reset
-    
-    /// Reset password after security verification
-    func resetPassword(
-        for email: String,
-        newPassword: String,
-        securityAnswer: String
-    ) async -> (success: Bool, message: String) {
-        let ready = await withCheckedContinuation { continuation in
-            CoreDataManager.shared.waitForStoreToLoad { ready in
-                continuation.resume(returning: ready)
-            }
-        }
-        guard ready else { return (false, "Failed to reset password.") }
-        let context = loadedSharedContext()
-        if let locked = lockMessage(for: email) {
-            return (false, locked)
-        }
-        let waiting = context?.performAndWait {
-            if case .waiting = self.recoveryState(for: email, in: context) {
-                return true
-            }
-            return false
-        } ?? false
-        if waiting {
-            return (false, SessionSecretMessage.waiting)
-        }
-        let strength = validatePasswordStrength(newPassword)
-        guard strength.isValid else {
-            return (false, strength.message)
-        }
-        let outcome = await resetPasswordOffMain(
-            for: email,
-            newPassword: newPassword,
-            securityAnswer: securityAnswer,
-            in: context
-        )
-        switch outcome {
-        case .replaced:
-            return (true, "Password has been reset successfully!")
-        case .writeFailed:
-            return (false, "Failed to reset password.")
-        case .unknownEmail:
-            return (false, "Security answer is incorrect.")
-        case .answerRefused:
-            AccountLockoutManager.shared.recordFailedAttempt(email: email)
-            if let locked = lockMessage(for: email) {
-                return (false, locked)
-            }
-            return (false, "Security answer is incorrect.")
-        }
-    }
-
-    func resetPasswordOffMain(
-        for email: String,
-        newPassword: String,
-        securityAnswer: String,
-        in context: NSManagedObjectContext?
-    ) async -> PasswordResetOutcome {
-        guard let context else {
-            AnalyticsManager.shared.logPasswordReset(method: "security_question", success: false)
-            return .unknownEmail
-        }
-        switch await verifySecurityAnswerOffMain(for: email, answer: securityAnswer, in: context) {
-        case .unknown:
-            AnalyticsManager.shared.logPasswordReset(method: "security_question", success: false)
-            return .unknownEmail
-        case .refused:
-            AnalyticsManager.shared.logPasswordReset(method: "security_question", success: false)
-            return .answerRefused
-        case .matched:
-            break
-        }
-        guard await UserManager.shared.replacePasswordOffMain(
-            email: email,
-            newPassword: newPassword,
-            in: context
-        ) else {
-            return .writeFailed
-        }
-        AccountLockoutManager.shared.manuallyUnlock(email: email)
-        AnalyticsManager.shared.logPasswordReset(method: "security_question", success: true)
-        return .replaced
-    }
-
-    private enum OffMainAnswer {
-        case matched
-        case refused
-        case unknown
-    }
-
-    private func verifySecurityAnswerOffMain(
-        for email: String,
-        answer: String,
-        in context: NSManagedObjectContext
-    ) async -> OffMainAnswer {
-        let normalized = email.lowercased()
-        let loaded: (userID: UUID, secret: SessionSecret)? = context.performAndWait {
-            guard let user = self.fetchUser(email: normalized, in: context), let userId = user.id else { return nil }
-            let manager = UserManager.shared
-            manager.absorbSyncedSecrets(for: user, defaults: .standard, in: context)
-            guard let secret = manager.secrets.load(userId: userId) else { return nil }
-            return (userId, secret)
-        }
-        guard let loaded else { return .unknown }
-        guard loaded.secret.securityAnswerHash != nil else { return .refused }
-        let valid = await answerMatches(answer, secret: loaded.secret)
-        if valid {
-            if loaded.secret.securityAnswerIterations == nil {
-                let candidate = normalizedAnswer(answer)
-                if let record = await UserManager.shared.hashPasswordSecureOffMain(candidate) {
-                    context.performAndWait {
-                        var upgraded = loaded.secret
-                        upgraded.securityAnswerHash = record.hash
-                        upgraded.securityAnswerSalt = record.salt
-                        upgraded.securityAnswerIterations = SessionSecretRules.iterations
-                        _ = UserManager.shared.secrets.save(upgraded, userId: loaded.userID)
-                    }
-                }
-            }
-            return .matched
-        }
-        return .refused
-    }
-
-    private func answerMatches(_ answer: String, secret: SessionSecret) async -> Bool {
-        guard let storedHash = secret.securityAnswerHash else { return false }
-        let candidate = normalizedAnswer(answer)
-        if let salt = secret.securityAnswerSalt, let iterations = secret.securityAnswerIterations {
-            return await UserManager.shared.verifyPasswordSecureOffMain(
-                candidate,
-                hash: storedHash,
-                salt: salt,
-                iterations: iterations
-            )
-        }
-        return UserManager.shared.hashesMatch(legacyAnswerHash(answer), storedHash)
     }
 
     // MARK: - Helper Methods
@@ -288,13 +119,6 @@ class PasswordRecoveryManager {
 
     private func normalizedAnswer(_ answer: String) -> String {
         SessionSecretRules.normalizedAnswer(answer)
-    }
-
-    /// Old answers have no salt. One successful check replaces this hash.
-    private func legacyAnswerHash(_ answer: String) -> String {
-        let data = Data(normalizedAnswer(answer).utf8)
-        let hash = SHA256.hash(data: data)
-        return hash.compactMap { String(format: "%02x", $0) }.joined()
     }
 
     /// A new Security Answer, counted after the same trim used when it is stored.
@@ -336,11 +160,4 @@ enum RecoveryState: Equatable {
     case waiting
     case question(String)
     case unavailable
-}
-
-enum PasswordResetOutcome: Equatable {
-    case answerRefused
-    case unknownEmail
-    case replaced
-    case writeFailed
 }

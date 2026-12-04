@@ -51,6 +51,37 @@ final class SessionCustomerFetchTests: XCTestCase {
         XCTAssertNil(search.total)
     }
 
+    func testSearchEntriesCanBeReadOffTheViewContext() throws {
+        let session = UUID()
+        let mine = Customer(context: context)
+        mine.id = UUID()
+        mine.name = "Acme"
+        mine.site = "Dock"
+        mine.userId = session
+        let theirs = Customer(context: context)
+        theirs.id = UUID()
+        theirs.name = "Other"
+        theirs.userId = UUID()
+        let unstamped = Customer(context: context)
+        unstamped.id = UUID()
+        unstamped.name = "Missing"
+        try context.save()
+
+        let privateContext = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
+        privateContext.persistentStoreCoordinator = context.persistentStoreCoordinator
+        let finished = expectation(description: "search entries")
+        var entries: [SessionCustomerSearchEntry] = []
+        var readOnMain = true
+        privateContext.perform {
+            readOnMain = Thread.isMainThread
+            entries = (try? fetchSessionCustomerSearchEntries(userId: session, in: privateContext)) ?? []
+            finished.fulfill()
+        }
+        wait(for: [finished], timeout: 2)
+        XCTAssertFalse(readOnMain)
+        XCTAssertEqual(entries, [SessionCustomerSearchEntry(id: try XCTUnwrap(mine.id), name: "Acme", site: "Dock")])
+    }
+
     func testInspectionsAreNewestFirstAndLeaveOutOtherStamps() throws {
         let session = UUID()
         let customer = Customer(context: context)

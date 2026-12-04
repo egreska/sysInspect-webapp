@@ -1,6 +1,6 @@
 export type IssuePath = { segments: string[] };
 
-export const ISSUE_FLAGS = [
+const ISSUE_FLAGS = [
   'upright',
   'uprightFrontDamage',
   'uprightFrontTwisted',
@@ -38,8 +38,8 @@ export const ISSUE_FLAGS = [
   'aisleGuardingRepairRequired',
 ] as const;
 
-export type IssueFlag = (typeof ISSUE_FLAGS)[number];
-export type IssueFlagMap = Record<IssueFlag, boolean>;
+type IssueFlag = (typeof ISSUE_FLAGS)[number];
+type IssueFlagMap = Record<IssueFlag, boolean>;
 
 type Node = {
   path: IssuePath;
@@ -135,7 +135,7 @@ function flagsFromPaths(selected: IssuePath[]): IssueFlagMap {
   return result;
 }
 
-function selectedPaths(flags: IssueFlagMap): IssuePath[] {
+function pathsFromFlags(flags: Record<string, boolean>): IssuePath[] {
   return flattened().flatMap((node) =>
     node.flag && flags[node.flag] ? [node.path] : []
   );
@@ -171,7 +171,6 @@ function labels(selected: IssuePath[]): string[] {
 }
 
 export const Issue = {
-  flagsFromPaths,
-  selectedPaths,
+  pathsFromFlags,
   labels,
 };
