@@ -1,0 +1,11 @@
+# A Customer delete is staged
+
+The directory owns one staged delete: the latest confirmed deletion of a Customer, undoable only while it is staged. Staging takes that Customer off the list. Undo puts them back among the loaded rows in name order. The stage finishes after five seconds, when another Customer is staged, or when the user starts another directory read (search, refresh, or the next page). That read runs after the finish. A read already in flight is discarded. It does not finish the delete and it does not put the Customer back. Releasing the directory does not finish it. The next read shows that Customer. Inspection and InspectionItem deletes stay where ADR-0033 put them.
+
+The screen asks first, with the warning that Inspections go too. Both gestures then stage. The screen shows the toast and plays the haptic only while a Customer is staged. The toast and the stage share five seconds, and the toast goes away when the stage finishes. Undo after that is not offered.
+
+The finish saves through the existing delete-and-save. There is no save port. The search index refreshes only after a save that holds. If the save does not hold, that Customer goes back on the list it left and the screen says so. Staging the next Customer still stands. The module takes a clock, defaulted so the screen passes nothing. Tests move that clock.
+
+**Considered options:** Leave the five seconds on the screen, ordered as three calls. Let a second delete orphan the first. Reload the whole directory when the save fails. Let a new read cancel the stage. Apply an in-flight page while Undo is up. Add a save port to force a false save. Commit when the directory is released. The directory owns one staged delete (chosen).
+
+**Consequences:** Do not keep a second pending Customer. Do not let a stale read redraw the list. Do not save from teardown. Do not offer Undo after the stage finishes. Do not drop the loaded page or the search on failure. Do not refresh the search index unless the save holds. Tests cover undo before five seconds, deletion at five seconds with Inspections included, a second stage finishing the first, a user-started read finishing the stage, and an in-flight read discarded.

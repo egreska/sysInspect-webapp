@@ -1,0 +1,9 @@
+# An Email is trimmed, and the whole value must be an address
+
+Session opening trims the address, then requires the whole value to match `[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,64}`. That trimmed value is the one looked up and stored. `login`, `start`, `recovery`, and `reset` each refuse anything else before the Email lock, and the refusal is not a miss (ADR-0027). The notice is "Invalid Email" / "Please enter a valid email address." Recovery returns that refusal and does not return a Security Answer question. `start` refuses before password strength, the taken check, and creating the account, and it refuses again even when Create Account already asked. Face ID stays on LastUser (ADR-0004). Delete Account's password check has no email.
+
+Each screen trims first. A field that trims to nothing uses the empty-field alert it already has. Create Account asks about the shape after that and before the password match. The password-match alert stays on the screen. Login and recovery just call the operation. The screen patterns go away.
+
+**Considered options:** Leave a pattern on login and another on Create Account, and let recovery accept any non-empty string. Keep login's substring match and skip trimming. Compare the two passwords before refusing a bad email. Test the pattern on each screen. One trimmed whole-value address inside Session opening (chosen).
+
+**Consequences:** Do not record a miss for a shape refusal. Do not return a Security Answer question for a non-email. Do not let `start` reach strength or the taken check for one. Do not teach a screen the pattern. Tests refuse `not-an-email` and `xx foo@bar.com` from all four calls, accept ` foo@bar.com ` as `foo@bar.com`, and show that a shape refusal does not lock the next try. Lock, strength, Face ID, and Delete Account tests stay.

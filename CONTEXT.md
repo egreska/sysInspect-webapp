@@ -13,24 +13,40 @@ A condition from a fixed hierarchy (parent, optional child, optional grandchild)
 _Avoid_: damage, finding, defect, DamageComponent, Flag map
 
 **Report**:
-An exported PDF or CSV of one or more Inspections. Callers pick Inspections; ReportFromInspections turns that selection into Report. The Inspections a caller can pick are the ones with this Session's Stamp. An Inspection with no Stamp is not a choice. Report itself takes snapshots, not entities.
+An exported PDF or CSV of one or more Inspections. Callers pick from the Choices; ReportFromInspections turns that selection into Report. Report itself takes snapshots, not entities.
 _Avoid_: export, package, document, ReportViewController hop, every Inspection in the store, unstamped Inspection
+
+**Choices**:
+The Inspections with this Session's Stamp that a caller may pick for a Report. No Narrowing means every stamped Inspection for that Session, and a missing Stamp is not a Choice. They are ordered newest first, or by customer name and then newest first. None matched is an empty result. A read that cannot finish leaves the previous Choices in place for the Narrowing that produced them.
+_Avoid_: Report list, report rows, results
+
+**Narrowing**:
+The limits on Choices. At most one customer-name fragment, one date window, and one inspector-name fragment, and every limit applies. A fragment matches when that name contains it, ignoring case and accents. The customer fragment matches the Customer's name. The inspector fragment matches the name stored on the Inspection. A second limit of the same kind replaces the earlier one.
+_Avoid_: filter, Filter, preset
+
+**Date window**:
+The date limit inside a Narrowing. Last 7 days and last 30 days run from that many days before now through now. A single day, or a custom start and end, covers those calendar dates through the end of the last date.
+_Avoid_: 7days, custom: string
 
 **Importance**:
 How urgently an InspectionItem needs attention: Needs immediate attention, or Monitor. Critical means Needs immediate attention; a missing value, Repair, Urgent, or any other word means Monitor.
 _Avoid_: Critical, Repair, Urgent, priority, severity
 
 **InspectionItemIntake**:
-The iOS module at the seam between InspectionItemFormState and InspectionItem, in both directions (create, update, hydrate).
-_Avoid_: mapper, codec, DamageComponent factory, draft, InspectionItemDraft
+The iOS module at the seam between InspectionItemFormState and InspectionItem: create, update, and hydrate. It also removes an InspectionItem that already exists. That remove does not take a form. If the save does not hold, the InspectionItem is still there.
+_Avoid_: mapper, codec, DamageComponent factory, draft, InspectionItemDraft, deleteObject
 
 **InspectionItemFormState**:
-The in-memory form for one InspectionItem (location, Importance, issues, photos) before InspectionItemIntake persists it. Create and edit present one InspectionItemFormViewController; that screen owns chrome and Intake. InspectionFormViewModel owns inspection lifecycle only.
+The in-memory form for one InspectionItem (location, Importance, issues, photos) before InspectionItemIntake persists it. Create and edit present one InspectionItemFormViewController; that screen owns chrome and Intake. InspectionFormViewModel owns inspection lifecycle only. A confirmed delete of an Inspection saves, and it does not fill a missing id, date, or Stamp. If that save does not hold, the Inspection is still there. Abandon deletes and does not save.
 _Avoid_: ViewModel, mapper, draft, InspectionFormViewController, InspectionItemEditViewController
 
 **Customer**:
 The company site an Inspector inspects. A Customer, its Inspections, and their InspectionItems carry a Stamp. Device search shows that Customer's name and site only while this Session exists.
 _Avoid_: account, client, company account
+
+**Staged delete**:
+The latest confirmed deletion of a Customer that can still be undone, and only while it is staged. It finishes after five seconds, when another Customer is staged, or when the user starts another directory read. A read already in flight does not finish it, and releasing the directory does not finish it. If the save does not hold, that Customer is still there, and staging the next Customer still stands.
+_Avoid_: swipe timer, pending delete slot
 
 **CustomerFormState**:
 The in-memory form for one Customer (name, site, contact, address, SiteRacking, SiteDocuments) before CustomerIntake persists it.
@@ -71,6 +87,10 @@ _Avoid_: Apple ID, CloudKit user record name, Inspector
 **Security Answer**:
 A secret that travels with the Session to the Inspector's other phones and resets its password. It is not an inspection record. The question text is only the prompt. A wrong guess counts toward that phone's Email lock.
 _Avoid_: recovery code, backup password, Access Code, Session password
+
+**Email**:
+The address a Session is opened with. Session opening trims it, and the whole trimmed value must be an address. That trimmed value is the one looked up and stored. A field that trims to nothing is empty on the screen. Login, account creation, recovery, and reset refuse anything else before the Email lock, and that refusal is not a miss.
+_Avoid_: Inspector, Apple ID, Inspector Name, a match anywhere inside the text
 
 **Email lock**:
 This phone's 15-minute refusal of one email after five wrong login passwords or wrong Security Answers, counted together. A login for an unknown email, and a reset when no Security Answer is stored, count as a miss. A reset for an unknown email does not count, and a password write that fails does not count. The lock ends when the time passes. A correct login, or a reset that has written the new password, clears the count only while the email is not locked. A quiet 30 minutes clears an unlocked count. A Delete Account password does not change the count, and a verifier that has not arrived is not a miss.

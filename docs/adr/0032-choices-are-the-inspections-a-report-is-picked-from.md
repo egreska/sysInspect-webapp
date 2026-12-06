@@ -1,0 +1,13 @@
+# Choices are the Inspections a Report is picked from
+
+The screen picks a Report from Choices: the Inspections with this Session's Stamp, narrowed and ordered. Choices takes the Session id, the Narrowing, the sort choice, the view context, and an instant and calendar that default for the screen. It reads on a background context and returns Inspections on the view context the caller passed, already in list order. It does not read UserManager, it does not return words, and it remembers nothing between calls. The session Customer read stays as it is (ADR-0020, ADR-0023). The file is still reached through ReportFromInspections (ADR-0007), and Report still takes snapshots (ADR-0003).
+
+A missing Session id is an empty success. Choices are ordered newest first, or by customer name and then newest first. Importance, location, issue, and entry order do not reorder them. Those orders belong to the rows inside the Report. The screen formats the chips and the date-range sentence from the Narrowing it holds, and it still gathers that sentence, the sort, the layout, and the header for export.
+
+Saved presets stay the current key/value JSON. The screen translates them. A blank value or an unknown key is not a limit. A second limit of the same kind replaces the earlier one.
+
+One id that cannot be brought back is dropped, and the rest of the list is a success. A missing store, a failed read, or a result whose ids all fail to come back leaves the previous Choices in place. The screen restores the Narrowing and the sort choice that produced those rows, clears the loading flag, shows no alert, and does not start another read. Before any success, that restore is no Narrowing and the initial sort, with an empty table. Only the latest call may replace the list, keep the previous Choices, or clear the loading flag.
+
+**Considered options:** Leave the string filters, the hop, and the list order on the screen. Return a predicate and let the screen fetch. Fold this tab into the session Customer read. Choices performs the read (chosen).
+
+**Consequences:** Do not add this fetch to the session Customer read, and do not call that read from Choices. Do not put a store port on Choices. Do not teach the screen the predicate, the string keys, or the object-id hop. Do not let a late call land. Do not treat a failed read as none matched, and do not alert. Restoring the controls must not start a read. Predicate tests on string filters are retired. Choices tests use an in-memory store and a fixed instant. Report order, export, snapshot, and name tests stay. The preset translation has its own test.
