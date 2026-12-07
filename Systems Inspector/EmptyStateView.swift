@@ -51,6 +51,8 @@ final class EmptyStateView: UIView {
         button.layer.cornerRadius = AppTheme.buttonCornerRadius
         button.translatesAutoresizingMaskIntoConstraints = false
         button.isHidden = true
+        button.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        button.setContentCompressionResistancePriority(.required, for: .vertical)
         return button
     }()
 
@@ -74,6 +76,10 @@ final class EmptyStateView: UIView {
         addSubview(messageLabel)
         addSubview(actionButton)
         actionButton.addTarget(self, action: #selector(buttonTapped), for: .touchUpInside)
+        applyActionButtonStyle()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: Self, _: UITraitCollection) in
+            view.applyActionButtonStyle()
+        }
         NSLayoutConstraint.activate([
             symbolStack.topAnchor.constraint(equalTo: topAnchor),
             symbolStack.leadingAnchor.constraint(equalTo: leadingAnchor),
@@ -86,10 +92,30 @@ final class EmptyStateView: UIView {
             messageLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -24),
             actionButton.topAnchor.constraint(equalTo: messageLabel.bottomAnchor, constant: 24),
             actionButton.centerXAnchor.constraint(equalTo: centerXAnchor),
-            actionButton.heightAnchor.constraint(equalToConstant: 48),
+            actionButton.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 24),
+            actionButton.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -24),
+            actionButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
             actionButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 180),
             actionButton.bottomAnchor.constraint(equalTo: bottomAnchor)
         ])
+    }
+
+    private func applyActionButtonStyle() {
+        var config = actionButton.configuration ?? UIButton.Configuration.plain()
+        config.baseForegroundColor = AppTheme.primaryContrast
+        config.background.backgroundColor = AppTheme.primary
+        config.background.cornerRadius = AppTheme.buttonCornerRadius
+        config.titleLineBreakMode = .byWordWrapping
+        config.titleAlignment = .center
+        config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16)
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = AppTheme.fontMedium(.headline)
+            return outgoing
+        }
+        actionButton.configuration = config
+        actionButton.titleLabel?.numberOfLines = 0
+        actionButton.titleLabel?.textAlignment = .center
     }
 
     @objc private func buttonTapped() {

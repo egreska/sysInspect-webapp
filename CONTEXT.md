@@ -84,6 +84,14 @@ _Avoid_: Account, CoreDataManager.currentUserID, PasswordRecoveryManager hashing
 The Session's user id written on a Customer, Inspection, or InspectionItem. This phone shows a record only when the Stamp is this Session. The web shows a record that has a Stamp and does not learn the Session id. A record with no Stamp is not visible on either.
 _Avoid_: Apple ID, CloudKit user record name, Inspector
 
+**Sync**:
+This phone's exchange of Session records with iCloud. It is Not started, Syncing, Synced, or Sync paused.
+_Avoid_: Active, iCloud status, CloudKit status, sync status
+
+**Pending sync**:
+A Customer recorded while Sync is paused, still only on this phone. It is not a state of Sync.
+_Avoid_: failed sync, unsynced, Sync paused
+
 **Security Answer**:
 A secret that travels with the Session to the Inspector's other phones and resets its password. It is not an inspection record. The question text is only the prompt. A wrong guess counts toward that phone's Email lock.
 _Avoid_: recovery code, backup password, Access Code, Session password

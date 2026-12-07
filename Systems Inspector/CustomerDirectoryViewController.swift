@@ -70,8 +70,7 @@ class CustomerDirectoryViewController: UIViewController {
         // Setup Search Controller
         searchController.searchResultsUpdater = self
         searchController.obscuresBackgroundDuringPresentation = false
-        searchController.searchBar.placeholder = "Search Customers"
-        searchController.searchBar.tintColor = AppTheme.primary
+        searchController.searchBar.placeholder = "Name or site"
         navigationItem.searchController = searchController
         navigationItem.hidesSearchBarWhenScrolling = false
         definesPresentationContext = true
@@ -185,7 +184,7 @@ class CustomerDirectoryViewController: UIViewController {
     private func showDeleteFailedAlert() {
         let alert = UIAlertController(
             title: "Delete Failed",
-            message: "We couldn't delete the customer. Please try again.",
+            message: "Couldn't delete this customer. Try again.",
             preferredStyle: .alert
         )
         alert.addAction(UIAlertAction(title: "OK", style: .default))
@@ -570,6 +569,8 @@ class CustomerCell: UITableViewCell {
     private let contactNameLabel = UILabel()
     private let inspectionCountLabel = UILabel()
     private let dateLabel = UILabel()
+    private var metaStack: UIStackView?
+    private var metaSpacer: UIView?
     private let pendingSyncBadge: UIView = {
         let view = UIView()
         view.backgroundColor = AppTheme.monitor.withAlphaComponent(0.15)
@@ -626,52 +627,63 @@ class CustomerCell: UITableViewCell {
         inspectionCountLabel.adjustsFontForContentSizeCategory = true
         inspectionCountLabel.textColor = AppTheme.primary
         inspectionCountLabel.translatesAutoresizingMaskIntoConstraints = false
-        
-        pendingSyncBadge.addSubview(pendingSyncLabel)
-        contentView.addSubview(pendingSyncBadge)
-        
+
         dateLabel.font = .preferredFont(forTextStyle: .caption1)
         dateLabel.adjustsFontForContentSizeCategory = true
         dateLabel.textColor = AppTheme.textTertiary
-        dateLabel.translatesAutoresizingMaskIntoConstraints = false
-        
-        // Add labels to content view
+        dateLabel.numberOfLines = 0
+
+        pendingSyncBadge.addSubview(pendingSyncLabel)
+        let metaSpacer = UIView()
+        metaSpacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        metaSpacer.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let metaStack = UIStackView(arrangedSubviews: [
+            inspectionCountLabel, pendingSyncBadge, metaSpacer, dateLabel
+        ])
+        metaStack.spacing = 8
+        metaStack.translatesAutoresizingMaskIntoConstraints = false
+        self.metaStack = metaStack
+        self.metaSpacer = metaSpacer
+
         contentView.addSubview(companyNameLabel)
         contentView.addSubview(siteLabel)
         contentView.addSubview(contactNameLabel)
-        contentView.addSubview(inspectionCountLabel)
-        contentView.addSubview(dateLabel)
-        
-        // Layout constraints
+        contentView.addSubview(metaStack)
+
         NSLayoutConstraint.activate([
             companyNameLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 8),
             companyNameLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             companyNameLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -40),
-            
+
             siteLabel.topAnchor.constraint(equalTo: companyNameLabel.bottomAnchor, constant: 2),
             siteLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             siteLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -40),
-            
+
             contactNameLabel.topAnchor.constraint(equalTo: siteLabel.bottomAnchor, constant: 2),
             contactNameLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             contactNameLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -40),
-            
-            inspectionCountLabel.topAnchor.constraint(equalTo: contactNameLabel.bottomAnchor, constant: 4),
-            inspectionCountLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
-            inspectionCountLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8),
-            
-            dateLabel.centerYAnchor.constraint(equalTo: inspectionCountLabel.centerYAnchor),
-            dateLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -40),
-            
+
+            metaStack.topAnchor.constraint(equalTo: contactNameLabel.bottomAnchor, constant: 4),
+            metaStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            metaStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -40),
+            metaStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8),
+
             pendingSyncLabel.topAnchor.constraint(equalTo: pendingSyncBadge.topAnchor, constant: 2),
             pendingSyncLabel.bottomAnchor.constraint(equalTo: pendingSyncBadge.bottomAnchor, constant: -2),
             pendingSyncLabel.leadingAnchor.constraint(equalTo: pendingSyncBadge.leadingAnchor, constant: 8),
-            pendingSyncLabel.trailingAnchor.constraint(equalTo: pendingSyncBadge.trailingAnchor, constant: -8),
-
-            pendingSyncBadge.centerYAnchor.constraint(equalTo: inspectionCountLabel.centerYAnchor),
-            pendingSyncBadge.leadingAnchor.constraint(equalTo: inspectionCountLabel.trailingAnchor, constant: 8),
-            pendingSyncBadge.trailingAnchor.constraint(lessThanOrEqualTo: dateLabel.leadingAnchor, constant: -8)
+            pendingSyncLabel.trailingAnchor.constraint(equalTo: pendingSyncBadge.trailingAnchor, constant: -8)
         ])
+        applyMetaAxis()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (cell: CustomerCell, _: UITraitCollection) in
+            cell.applyMetaAxis()
+        }
+    }
+
+    private func applyMetaAxis() {
+        let stacked = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        metaStack?.axis = stacked ? .vertical : .horizontal
+        metaStack?.alignment = stacked ? .leading : .center
+        metaSpacer?.isHidden = stacked
     }
     
     func configure(with customer: Customer, inspectionCount: Int, showPendingSync: Bool = false) {

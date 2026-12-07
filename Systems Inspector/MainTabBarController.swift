@@ -11,14 +11,23 @@ import CoreData
 class MainTabBarController: UITabBarController, UITabBarControllerDelegate, UINavigationControllerDelegate {
     
     private let syncIndicatorView: UIImageView = {
-        let iv = UIImageView()
+        let iv = UIImageView(frame: CGRect(x: 0, y: 0, width: 28, height: 28))
         iv.contentMode = .scaleAspectFit
-        iv.tintColor = .systemGray
-        iv.translatesAutoresizingMaskIntoConstraints = false
-        iv.isAccessibilityElement = true
-        iv.accessibilityLabel = "Sync status"
+        iv.tintColor = .label
+        iv.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .body)
+        iv.isAccessibilityElement = false
+        iv.isUserInteractionEnabled = false
         return iv
     }()
+
+    private lazy var syncItem: UIBarButtonItem = {
+        let item = UIBarButtonItem(customView: syncIndicatorView)
+        item.accessibilityLabel = "Sync"
+        return item
+    }()
+
+    /// Root of the tab that currently holds the Sync symbol. A pushed screen keeps the system Back button.
+    private weak var syncHost: UIViewController?
     
     // MARK: - Lifecycle
     override func viewDidLoad() {
@@ -28,78 +37,49 @@ class MainTabBarController: UITabBarController, UITabBarControllerDelegate, UINa
         setupViewControllers()
         setupSyncIndicator()
         setupObservers()
-        updateSyncIndicator()
     }
     
     private func setupSyncIndicator() {
-        injectTitleViewWithSyncIndicator()
+        updateSyncIndicator()
+        placeSyncIndicator()
     }
-    
-    /// Creates a title view with sync indicator on the left and page title on the right.
-    private func injectTitleViewWithSyncIndicator() {
+
+    /// Puts the Sync symbol on the leading edge of the visible tab's root. One image view can live in only one bar.
+    private func placeSyncIndicator() {
         guard let nav = selectedViewController as? UINavigationController,
-              let top = nav.topViewController else { return }
-        let titleText = top.navigationItem.title ?? top.title ?? ""
-        let container = UIView()
-        container.translatesAutoresizingMaskIntoConstraints = false
-        let indicator = syncIndicatorView
-        let titleLabel = UILabel()
-        titleLabel.text = titleText
-        titleLabel.font = AppTheme.fontBold(.headline)
-        titleLabel.adjustsFontForContentSizeCategory = true
-        titleLabel.numberOfLines = 1
-        titleLabel.lineBreakMode = .byTruncatingTail
-        titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        titleLabel.textColor = AppTheme.primaryContrast
-        titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(indicator)
-        container.addSubview(titleLabel)
-        NSLayoutConstraint.activate([
-            indicator.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-            indicator.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-            indicator.widthAnchor.constraint(equalToConstant: 22),
-            indicator.heightAnchor.constraint(equalToConstant: 22),
-            titleLabel.leadingAnchor.constraint(equalTo: indicator.trailingAnchor, constant: 8),
-            titleLabel.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            titleLabel.centerYAnchor.constraint(equalTo: container.centerYAnchor)
-        ])
-        top.navigationItem.titleView = container
+              let root = nav.viewControllers.first else { return }
+        guard syncHost !== root else { return }
+        if syncHost?.navigationItem.leftBarButtonItem === syncItem {
+            syncHost?.navigationItem.leftBarButtonItem = nil
+        }
+        root.navigationItem.leftBarButtonItem = syncItem
+        syncHost = root
     }
     
     private func updateSyncIndicator() {
         applySyncIndicator(status: CoreDataManager.shared.currentCloudKitSyncStatus)
     }
 
-    /// Applies icon and tint for the nav-bar sync glyph. Uses a single tint (no palette) to avoid heavy
-    /// UIImageView / visual-effect paths that showed up in Crashlytics during CloudKit notifications.
+    /// One label tint for every Sync state. The symbol carries the state. A palette tint here
+    /// showed up in Crashlytics during CloudKit notifications.
     private func applySyncIndicator(status: CoreDataManager.CloudKitSyncStatus) {
+        let symbolName: String
         switch status {
         case .succeeded:
-            syncIndicatorView.image = UIImage(systemName: "checkmark.icloud.fill")
-            syncIndicatorView.tintColor = .systemGreen
-            syncIndicatorView.accessibilityValue = "Synced"
+            symbolName = "checkmark.icloud.fill"
         case .inProgress:
-            syncIndicatorView.image = UIImage(systemName: "arrow.triangle.2.circlepath.icloud")
-            syncIndicatorView.tintColor = AppTheme.primary
-            syncIndicatorView.accessibilityValue = "Syncing"
+            symbolName = "arrow.triangle.2.circlepath.icloud"
         case .failed:
-            syncIndicatorView.image = UIImage(systemName: "exclamationmark.icloud.fill")
-            syncIndicatorView.tintColor = .systemOrange
-            syncIndicatorView.accessibilityValue = "Sync paused"
+            symbolName = "exclamationmark.icloud.fill"
         case .notStarted:
-            syncIndicatorView.image = UIImage(systemName: "icloud")
-            syncIndicatorView.tintColor = .systemGray
-            syncIndicatorView.accessibilityValue = "Not started"
+            symbolName = "icloud"
         }
+        syncIndicatorView.image = UIImage(systemName: symbolName)
+        syncIndicatorView.tintColor = .label
+        syncItem.accessibilityValue = status.displayString
     }
     
     private func setupObservers() {
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(inspectionCompleted(_:)),
-            name: .inspectionCompleted,
-            object: nil
-        )
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(cloudKitSyncStatusChanged(_:)),
@@ -114,13 +94,8 @@ class MainTabBarController: UITabBarController, UITabBarControllerDelegate, UINa
         )
     }
     
-    @objc private func inspectionCompleted(_: Notification) {
-        guard viewControllers?.count ?? 0 > 1 else { return }
-        viewControllers?[1].tabBarItem.badgeValue = "New"
-    }
-    
     private var cloudKitWasPaused = false
-    
+
     @objc private func cloudKitSyncStatusChanged(_ notification: Notification) {
         guard let status = notification.object as? CoreDataManager.CloudKitSyncStatus else { return }
         // Defer one turn so we are not updating UIImageView inside Core Data / NotificationCenter
@@ -132,11 +107,15 @@ class MainTabBarController: UITabBarController, UITabBarControllerDelegate, UINa
             if case .succeeded = status, self.cloudKitWasPaused {
                 self.cloudKitWasPaused = false
                 let vc = (self.selectedViewController as? UINavigationController)?.topViewController ?? self.selectedViewController ?? self
-                ToastView.show(on: vc, message: "Your data is now synced", duration: 2.5)
+                ToastView.show(
+                    on: vc,
+                    message: CoreDataManager.CloudKitSyncStatus.succeeded.displayString,
+                    duration: 2.5
+                )
             }
         }
     }
-    
+
     @objc private func coreDataSaveDidFail(_ notification: Notification) {
         let vc = (selectedViewController as? UINavigationController)?.topViewController ?? selectedViewController ?? self
         let alert = UIAlertController(
@@ -155,17 +134,17 @@ class MainTabBarController: UITabBarController, UITabBarControllerDelegate, UINa
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        injectTitleViewWithSyncIndicator()
+        placeSyncIndicator()
         openPendingDeepLinkIfNeeded()
     }
     
     func tabBarController(_ tabBarController: UITabBarController, didSelect viewController: UIViewController) {
-        injectTitleViewWithSyncIndicator()
+        placeSyncIndicator()
     }
     
     func navigationController(_ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool) {
         if navigationController.viewControllers.last === viewController {
-            injectTitleViewWithSyncIndicator()
+            placeSyncIndicator()
         }
     }
     
@@ -186,12 +165,9 @@ class MainTabBarController: UITabBarController, UITabBarControllerDelegate, UINa
     private func setupTabBar() {
         tabBar.tintColor = AppTheme.primary
         tabBar.unselectedItemTintColor = AppTheme.textSecondary
-        
+
         let appearance = UITabBarAppearance()
         appearance.configureWithDefaultBackground()
-        appearance.backgroundColor = .secondarySystemGroupedBackground
-        appearance.backgroundEffect = UIBlurEffect(style: .systemChromeMaterial)
-
         tabBar.standardAppearance = appearance
         tabBar.scrollEdgeAppearance = appearance
     }
@@ -243,6 +219,7 @@ class MainTabBarController: UITabBarController, UITabBarControllerDelegate, UINa
         
         // Set the tab bar item
         rootViewController.title = title
+        rootViewController.navigationItem.largeTitleDisplayMode = .always
         navController.tabBarItem.title = title
         navController.tabBarItem.image = image
         
@@ -254,15 +231,11 @@ class MainTabBarController: UITabBarController, UITabBarControllerDelegate, UINa
     }
     
     private func configureNavigationBar(_ navigationBar: UINavigationBar) {
-        navigationBar.prefersLargeTitles = false
-        
-        let appearance = UINavigationBarAppearance()
-        appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = AppTheme.primary
-        appearance.titleTextAttributes = [.foregroundColor: AppTheme.primaryContrast]
-        appearance.largeTitleTextAttributes = [.foregroundColor: AppTheme.primaryContrast]
+        navigationBar.prefersLargeTitles = true
 
-        navigationBar.tintColor = AppTheme.primaryContrast
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithDefaultBackground()
+
         navigationBar.standardAppearance = appearance
         navigationBar.scrollEdgeAppearance = appearance
         navigationBar.compactAppearance = appearance

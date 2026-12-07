@@ -48,12 +48,8 @@ final class InspectionItemFormViewController: UIViewController, UIImagePickerCon
 
     private let exitButton: UIButton = {
         let button = UIButton(type: .system)
-        button.setTitle("Exit Inspection", for: .normal)
-        button.setTitleColor(AppTheme.primary, for: .normal)
-        button.titleLabel?.font = AppTheme.fontMedium(.body)
-        button.titleLabel?.adjustsFontForContentSizeCategory = true
-        button.backgroundColor = .clear
         button.translatesAutoresizingMaskIntoConstraints = false
+        button.setContentCompressionResistancePriority(.required, for: .vertical)
         return button
     }()
 
@@ -231,6 +227,7 @@ final class InspectionItemFormViewController: UIViewController, UIImagePickerCon
         super.viewDidLoad()
         view.backgroundColor = AppTheme.background
         setupUI()
+        applyExitButtonStyle()
         setupActions()
         setupKeyboardHandling()
         commentsTextView.delegate = self
@@ -239,6 +236,7 @@ final class InspectionItemFormViewController: UIViewController, UIImagePickerCon
         loadStoredPhotosIfNeeded()
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: Self, _: UITraitCollection) in
             controller.updateCommentsMinHeight()
+            controller.applyExitButtonStyle()
         }
     }
 
@@ -252,6 +250,24 @@ final class InspectionItemFormViewController: UIViewController, UIImagePickerCon
 
     deinit {
         NotificationCenter.default.removeObserver(self)
+    }
+
+    private func applyExitButtonStyle() {
+        var config = exitButton.configuration ?? UIButton.Configuration.plain()
+        config.title = exitButton.configuration?.title ?? exitButton.title(for: .normal) ?? "Exit Inspection"
+        config.baseForegroundColor = AppTheme.primary
+        config.background.backgroundColor = .clear
+        config.titleLineBreakMode = .byWordWrapping
+        config.titleAlignment = .center
+        config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16)
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = AppTheme.fontMedium(.body)
+            return outgoing
+        }
+        exitButton.configuration = config
+        exitButton.titleLabel?.numberOfLines = 0
+        exitButton.titleLabel?.textAlignment = .center
     }
 
     private func setupUI() {
@@ -353,7 +369,7 @@ final class InspectionItemFormViewController: UIViewController, UIImagePickerCon
         buttonsRow.distribution = .fillEqually
         buttonsRow.alignment = .fill
 
-        exitButton.heightAnchor.constraint(equalToConstant: 44).isActive = true
+        exitButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
         stackView.addArrangedSubview(buttonsRow)
         stackView.addArrangedSubview(exitButton)
 
@@ -612,7 +628,7 @@ final class InspectionItemFormViewController: UIViewController, UIImagePickerCon
             importanceToggleButton.topAnchor.constraint(equalTo: label.bottomAnchor, constant: 8),
             importanceToggleButton.leadingAnchor.constraint(equalTo: container.leadingAnchor),
             importanceToggleButton.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            importanceToggleButton.heightAnchor.constraint(equalToConstant: 44),
+            importanceToggleButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
             importanceToggleButton.bottomAnchor.constraint(equalTo: container.bottomAnchor)
         ])
         return container
@@ -637,13 +653,11 @@ final class InspectionItemFormViewController: UIViewController, UIImagePickerCon
     }
 
     private func updateImportanceToggleDisplay() {
-        let urgent = form.importance.isImmediate
-        let stateColor = urgent ? AppTheme.attention : AppTheme.monitor
-        let titleColor = urgent ? AppTheme.attention : AppTheme.textPrimary
-        let symbolName = urgent ? "exclamationmark.triangle.fill" : "eye.fill"
+        let symbolName = form.importance.isImmediate
+            ? "exclamationmark.triangle.fill"
+            : "eye.fill"
         let symbolConfig = UIImage.SymbolConfiguration(pointSize: 20, weight: .medium)
-        let image = UIImage(systemName: symbolName, withConfiguration: symbolConfig)?
-            .withTintColor(stateColor, renderingMode: .alwaysOriginal)
+        let image = UIImage(systemName: symbolName, withConfiguration: symbolConfig)
 
         importanceToggleButton.accessibilityLabel = "Importance"
         importanceToggleButton.accessibilityValue = form.importance.phrase
@@ -653,16 +667,18 @@ final class InspectionItemFormViewController: UIViewController, UIImagePickerCon
         config.title = form.importance.phrase
         config.image = image
         config.imagePadding = 8
-        config.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12)
-        config.baseForegroundColor = titleColor
-        config.background.backgroundColor = stateColor.withAlphaComponent(0.15)
+        config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12)
+        config.baseForegroundColor = .label
+        config.background.backgroundColor = .secondarySystemFill
         config.background.cornerRadius = 8
+        config.titleLineBreakMode = .byWordWrapping
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
             outgoing.font = AppTheme.font(.body)
             return outgoing
         }
         importanceToggleButton.configuration = config
+        importanceToggleButton.titleLabel?.numberOfLines = 0
     }
 
     private func updateSelectedIssueDisplay() {

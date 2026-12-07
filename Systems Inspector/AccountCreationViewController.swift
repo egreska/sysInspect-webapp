@@ -20,6 +20,8 @@ class AccountCreationViewController: UIViewController {
         textField.placeholder = "Email"
         textField.borderStyle = .roundedRect
         textField.keyboardType = .emailAddress
+        textField.textContentType = .username
+        textField.clearButtonMode = .whileEditing
         textField.autocapitalizationType = .none
         textField.font = AppTheme.font(.body)
         textField.adjustsFontForContentSizeCategory = true
@@ -32,6 +34,8 @@ class AccountCreationViewController: UIViewController {
         textField.placeholder = "Password"
         textField.borderStyle = .roundedRect
         textField.isSecureTextEntry = true
+        textField.textContentType = .newPassword
+        textField.clearButtonMode = .whileEditing
         textField.font = AppTheme.font(.body)
         textField.adjustsFontForContentSizeCategory = true
         textField.translatesAutoresizingMaskIntoConstraints = false
@@ -43,6 +47,8 @@ class AccountCreationViewController: UIViewController {
         textField.placeholder = "Confirm Password"
         textField.borderStyle = .roundedRect
         textField.isSecureTextEntry = true
+        textField.textContentType = .newPassword
+        textField.clearButtonMode = .whileEditing
         textField.font = AppTheme.font(.body)
         textField.adjustsFontForContentSizeCategory = true
         textField.translatesAutoresizingMaskIntoConstraints = false
@@ -77,6 +83,15 @@ class AccountCreationViewController: UIViewController {
         return button
     }()
     
+    private let formErrorLabel: UILabel = {
+        let label = UILabel()
+        label.font = AppTheme.font(.footnote)
+        label.textColor = AppTheme.destructive
+        label.numberOfLines = 0
+        label.isHidden = true
+        return label
+    }()
+
     private let securityAnswerTextField: UITextField = {
         let textField = UITextField()
         textField.placeholder = "Your Answer (for password recovery)"
@@ -159,6 +174,7 @@ class AccountCreationViewController: UIViewController {
             securityQuestionLabel,
             securityQuestionButton,
             securityAnswerTextField,
+            formErrorLabel,
             createAccountButton
         ])
         stackView.axis = .vertical
@@ -327,31 +343,30 @@ class AccountCreationViewController: UIViewController {
         guard let email = emailTextField.text, !email.isEmpty,
               let password = passwordTextField.text, !password.isEmpty,
               let confirmPassword = confirmPasswordTextField.text, !confirmPassword.isEmpty else {
-            showAlert(title: "Error", message: "Please fill in all fields.")
+            showFormError("Enter an email and a password.")
             return
         }
 
-        // Validate email format
         if !isValidEmail(email) {
-            showAlert(title: "Error", message: "Please enter a valid email address.")
+            showFormError("Enter an email address.")
             return
         }
 
         if password != confirmPassword {
-            showAlert(title: "Error", message: "Passwords do not match.")
+            showFormError("Passwords do not match.")
             return
         }
-        
-        // Validate security question
+
         guard let securityQuestion = selectedSecurityQuestion else {
-            showAlert(title: "Error", message: "Please select a security question for password recovery.")
+            showFormError("Select a security question.")
             return
         }
-        
+
         guard let securityAnswer = securityAnswerTextField.text, !securityAnswer.isEmpty else {
-            showAlert(title: "Error", message: "Please provide an answer to your security question.")
+            showFormError("Enter an answer to the security question.")
             return
         }
+        formErrorLabel.isHidden = true
 
         showActivityIndicator(true)
         #if DEBUG
@@ -384,6 +399,11 @@ class AccountCreationViewController: UIViewController {
         let emailRegex = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,64}"
         let emailPredicate = NSPredicate(format: "SELF MATCHES %@", emailRegex)
         return emailPredicate.evaluate(with: email)
+    }
+
+    private func showFormError(_ message: String) {
+        formErrorLabel.text = message
+        formErrorLabel.isHidden = false
     }
 
     private func showAlert(title: String, message: String, completion: (() -> Void)? = nil) {

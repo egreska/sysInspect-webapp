@@ -567,9 +567,9 @@ extension CoreDataManager.CloudKitSyncStatus {
     var displayString: String {
         switch self {
         case .notStarted: return "Not started"
-        case .inProgress: return "Syncing…"
-        case .succeeded: return "Active"
-        case .failed: return "Paused – tap to open Settings"
+        case .inProgress: return "Syncing"
+        case .succeeded: return "Synced"
+        case .failed: return "Sync paused"
         }
     }
 }

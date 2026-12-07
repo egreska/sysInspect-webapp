@@ -180,7 +180,7 @@ class HelpContentViewController: UIViewController {
 
         ## Settings
 
-        Inspector Name and Company Information are printed on reports. iCloud Sync shows the current sync status. Backup Data shares a copy of the database. Restore Data is not available in this version.
+        Inspector Name and Company Information are printed on reports. iCloud Sync shows the current sync status. Backup Data shares a copy of the database.
 
         Delete Account removes the account and its customers, inspections, photos, and site documents from this device and from iCloud. Confirm with your password. The access code stays with this Apple ID.
 
@@ -218,7 +218,7 @@ class HelpContentViewController: UIViewController {
         You can keep working on this device. Sync runs when iCloud is available.
 
         **What if I delete the app?**
-        The local copy is removed. Records already synced to your iCloud account can remain there. Restore Data in Settings is not available in this version.
+        The local copy is removed. Records already synced to your iCloud account can remain there.
 
         **How many photos can I add?**
         Up to five photos on an inspection item, and up to five site documents on a customer.
@@ -253,10 +253,6 @@ class HelpContentViewController: UIViewController {
         ## Reports
 
         Select at least one inspection before you generate a PDF or CSV. If sharing fails, try saving to Files.
-
-        ## Restore
-
-        Settings → Restore Data is not available in this version. Backup Data can share a database copy. This version cannot load that file back in.
         """
     }
 

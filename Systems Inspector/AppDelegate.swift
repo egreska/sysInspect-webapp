@@ -62,25 +62,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     private func configureAppearance() {
         let navAppearance = UINavigationBarAppearance()
-        navAppearance.configureWithOpaqueBackground()
-        navAppearance.backgroundColor = AppTheme.primary
-        navAppearance.titleTextAttributes = [.foregroundColor: AppTheme.primaryContrast]
-        navAppearance.largeTitleTextAttributes = [.foregroundColor: AppTheme.primaryContrast]
-        
+        navAppearance.configureWithDefaultBackground()
+
         UINavigationBar.appearance().standardAppearance = navAppearance
         UINavigationBar.appearance().scrollEdgeAppearance = navAppearance
         UINavigationBar.appearance().compactAppearance = navAppearance
-        UINavigationBar.appearance().tintColor = AppTheme.primaryContrast
-        
+
         let tabAppearance = UITabBarAppearance()
         tabAppearance.configureWithDefaultBackground()
-        tabAppearance.backgroundColor = .secondarySystemGroupedBackground
-        tabAppearance.backgroundEffect = UIBlurEffect(style: .systemChromeMaterial)
         UITabBar.appearance().standardAppearance = tabAppearance
         UITabBar.appearance().scrollEdgeAppearance = tabAppearance
         UITabBar.appearance().tintColor = AppTheme.primary
         UITableView.appearance().separatorColor = AppTheme.separator
-        UIButton.appearance(whenContainedInInstancesOf: [UINavigationBar.self]).tintColor = AppTheme.primaryContrast
     }
     
     // MARK: - App Lifecycle

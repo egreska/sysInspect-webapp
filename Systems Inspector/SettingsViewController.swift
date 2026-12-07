@@ -14,13 +14,12 @@ class SettingsViewController: UIViewController {
     // MARK: - Properties
     private let tableView = UITableView(frame: .zero, style: .grouped)
 
-    private let sections = ["Sync", "Inspector Settings", "Application", "Data Management", "Performance"]
+    private let sections = ["Sync", "Inspector Settings", "Application", "Data Management"]
     private let sectionItems: [[String]] = [
         ["iCloud Sync"],
         ["Inspector Name", "Company Information"],
         ["About", "Privacy Policy", "Help & Support"],
-        ["Backup Data", "Restore Data", "Delete Account", "Logout"],
-        ["Clear Image Cache", "Performance Stats", "Release Memory"]
+        ["Backup Data", "Delete Account", "Logout"]
     ]
     
     private var cloudKitSyncObserver: NSObjectProtocol?
@@ -156,7 +155,7 @@ class SettingsViewController: UIViewController {
         • Issues, with up to five photos on each inspection item
         • Site racking and up to five site documents
         • PDF and CSV reports
-        • Backup from Settings. Restore Data is not available in this version.
+        • Backup from Settings.
 
         © 2025 EKG Apps. All rights reserved.
         """
@@ -339,60 +338,6 @@ class SettingsViewController: UIViewController {
         }
     }
 
-    private func restoreData() {
-        showAlert(
-            title: "Restore Data",
-            message: "Restore from backup is not available in this version."
-        )
-    }
-
-    private func clearImageCache() {
-        let alert = UIAlertController(
-            title: "Clear Image Cache",
-            message: "This clears cached photos in memory. They reload from the inspection item when needed.",
-            preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        alert.addAction(UIAlertAction(title: "Clear Cache", style: .destructive) { [weak self] _ in
-            ImageCacheManager.shared.clearMemoryCache()
-            let successAlert = UIAlertController(
-                title: "Cache Cleared",
-                message: "Image cache has been successfully cleared.",
-                preferredStyle: .alert
-            )
-            successAlert.addAction(UIAlertAction(title: "OK", style: .default))
-            self?.present(successAlert, animated: true)
-        })
-        present(alert, animated: true)
-    }
-    
-    private func showPerformanceStats() {
-        let summary = PerformanceOptimizer.shared.getPerformanceSummary()
-        
-        let alert = UIAlertController(
-            title: "Performance Statistics",
-            message: summary,
-            preferredStyle: .alert
-        )
-        
-        alert.addAction(UIAlertAction(title: "Close", style: .cancel))
-        
-        present(alert, animated: true)
-    }
-    
-    private func releaseMemory() {
-        PerformanceOptimizer.shared.releaseUnusedResources()
-        tableView.reloadData()
-
-        let alert = UIAlertController(
-            title: "Photo Cache Cleared",
-            message: "The in-memory photo cache was cleared.",
-            preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
-        present(alert, animated: true)
-    }
-    
     private func deleteAccount() {
         let alert = UIAlertController(
             title: "Delete Account",
@@ -566,13 +511,6 @@ extension SettingsViewController: UITableViewDataSource {
             cell.textLabel?.textColor = .label // Reset color for other cells
         }
         
-        if settingName == "Clear Image Cache" {
-            cell.detailTextLabel?.text = nil
-        } else if settingName == "Performance Stats" {
-            let memory = PerformanceOptimizer.shared.getMemoryUsage()
-            cell.detailTextLabel?.text = "\(String(format: "%.1f", memory.used))MB"
-        }
-        
         if settingName != "iCloud Sync" {
             cell.accessoryType = .disclosureIndicator
         }
@@ -635,18 +573,10 @@ extension SettingsViewController: UITableViewDelegate {
             showHelpAndSupport() // This calls the function with the new VC
         case "Backup Data":
             backupData()
-        case "Restore Data":
-            restoreData()
         case "Delete Account":
             deleteAccount()
         case "Logout":
             showLogoutConfirmation()
-        case "Clear Image Cache":
-            clearImageCache()
-        case "Performance Stats":
-            showPerformanceStats()
-        case "Release Memory":
-            releaseMemory()
         default:
             break
         }

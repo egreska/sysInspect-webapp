@@ -37,10 +37,7 @@ enum AppTheme {
     static var success: UIColor { .systemGreen }
     static var placeholder: UIColor { .placeholderText }
 
-    /// Needs immediate attention on an InspectionItem.
-    static var attention: UIColor { .systemRed }
-
-    /// Monitor on an InspectionItem.
+    /// Pending sync mark on a Customer.
     static var monitor: UIColor { .systemOrange }
 
     /// Overlay for modals / loading (e.g. dimmed)

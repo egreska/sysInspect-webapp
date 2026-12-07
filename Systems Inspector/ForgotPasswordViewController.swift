@@ -41,6 +41,8 @@ class ForgotPasswordViewController: UIViewController {
         textField.placeholder = "Email"
         textField.borderStyle = .roundedRect
         textField.keyboardType = .emailAddress
+        textField.textContentType = .username
+        textField.clearButtonMode = .whileEditing
         textField.autocapitalizationType = .none
         textField.font = AppTheme.font(.body)
         textField.adjustsFontForContentSizeCategory = true
@@ -48,6 +50,19 @@ class ForgotPasswordViewController: UIViewController {
         return textField
     }()
     
+    private let emailErrorLabel = ForgotPasswordViewController.fieldErrorLabel()
+    private let resetErrorLabel = ForgotPasswordViewController.fieldErrorLabel()
+
+    private static func fieldErrorLabel() -> UILabel {
+        let label = UILabel()
+        label.font = AppTheme.font(.footnote)
+        label.textColor = AppTheme.destructive
+        label.numberOfLines = 0
+        label.isHidden = true
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }
+
     private let checkEmailButton: UIButton = {
         let button = UIButton(type: .system)
         button.setTitle("Check Email", for: .normal)
@@ -75,6 +90,8 @@ class ForgotPasswordViewController: UIViewController {
         textField.placeholder = "Your Answer"
         textField.borderStyle = .roundedRect
         textField.isSecureTextEntry = true
+        textField.textContentType = .password
+        textField.clearButtonMode = .whileEditing
         textField.autocapitalizationType = .none
         textField.font = AppTheme.font(.body)
         textField.adjustsFontForContentSizeCategory = true
@@ -87,6 +104,8 @@ class ForgotPasswordViewController: UIViewController {
         textField.placeholder = "New Password"
         textField.borderStyle = .roundedRect
         textField.isSecureTextEntry = true
+        textField.textContentType = .newPassword
+        textField.clearButtonMode = .whileEditing
         textField.font = AppTheme.font(.body)
         textField.adjustsFontForContentSizeCategory = true
         textField.translatesAutoresizingMaskIntoConstraints = false
@@ -98,6 +117,8 @@ class ForgotPasswordViewController: UIViewController {
         textField.placeholder = "Confirm New Password"
         textField.borderStyle = .roundedRect
         textField.isSecureTextEntry = true
+        textField.textContentType = .newPassword
+        textField.clearButtonMode = .whileEditing
         textField.font = AppTheme.font(.body)
         textField.adjustsFontForContentSizeCategory = true
         textField.translatesAutoresizingMaskIntoConstraints = false
@@ -180,6 +201,7 @@ class ForgotPasswordViewController: UIViewController {
         contentView.addSubview(titleLabel)
         contentView.addSubview(instructionLabel)
         contentView.addSubview(emailTextField)
+        contentView.addSubview(emailErrorLabel)
         contentView.addSubview(checkEmailButton)
         contentView.addSubview(securityQuestionContainerView)
         contentView.addSubview(cancelButton)
@@ -191,6 +213,7 @@ class ForgotPasswordViewController: UIViewController {
         securityQuestionContainerView.addSubview(newPasswordTextField)
         securityQuestionContainerView.addSubview(confirmPasswordTextField)
         securityQuestionContainerView.addSubview(passwordRequirementsLabel)
+        securityQuestionContainerView.addSubview(resetErrorLabel)
         securityQuestionContainerView.addSubview(resetPasswordButton)
         
         // Initially hide security question section
@@ -220,8 +243,12 @@ class ForgotPasswordViewController: UIViewController {
             emailTextField.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 40),
             emailTextField.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -40),
             emailTextField.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
-            
-            checkEmailButton.topAnchor.constraint(equalTo: emailTextField.bottomAnchor, constant: 16),
+
+            emailErrorLabel.topAnchor.constraint(equalTo: emailTextField.bottomAnchor, constant: 8),
+            emailErrorLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 40),
+            emailErrorLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -40),
+
+            checkEmailButton.topAnchor.constraint(equalTo: emailErrorLabel.bottomAnchor, constant: 16),
             checkEmailButton.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 40),
             checkEmailButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -40),
             checkEmailButton.heightAnchor.constraint(equalToConstant: 50),
@@ -253,8 +280,12 @@ class ForgotPasswordViewController: UIViewController {
             passwordRequirementsLabel.topAnchor.constraint(equalTo: confirmPasswordTextField.bottomAnchor, constant: 8),
             passwordRequirementsLabel.leadingAnchor.constraint(equalTo: securityQuestionContainerView.leadingAnchor),
             passwordRequirementsLabel.trailingAnchor.constraint(equalTo: securityQuestionContainerView.trailingAnchor),
-            
-            resetPasswordButton.topAnchor.constraint(equalTo: passwordRequirementsLabel.bottomAnchor, constant: 24),
+
+            resetErrorLabel.topAnchor.constraint(equalTo: passwordRequirementsLabel.bottomAnchor, constant: 8),
+            resetErrorLabel.leadingAnchor.constraint(equalTo: securityQuestionContainerView.leadingAnchor),
+            resetErrorLabel.trailingAnchor.constraint(equalTo: securityQuestionContainerView.trailingAnchor),
+
+            resetPasswordButton.topAnchor.constraint(equalTo: resetErrorLabel.bottomAnchor, constant: 16),
             resetPasswordButton.leadingAnchor.constraint(equalTo: securityQuestionContainerView.leadingAnchor),
             resetPasswordButton.trailingAnchor.constraint(equalTo: securityQuestionContainerView.trailingAnchor),
             resetPasswordButton.heightAnchor.constraint(equalToConstant: 50),
@@ -288,9 +319,10 @@ class ForgotPasswordViewController: UIViewController {
     // MARK: - Actions
     @objc private func checkEmailTapped() {
         guard let email = emailTextField.text, !email.isEmpty else {
-            showAlert(title: "Error", message: "Please enter your email address.")
+            showFieldError(emailErrorLabel, "Enter an email address.")
             return
         }
+        emailErrorLabel.isHidden = true
         
         switch SessionOpening.live.recovery(for: email) {
         case .locked(let notice):
@@ -315,24 +347,25 @@ class ForgotPasswordViewController: UIViewController {
         guard let email = currentEmail else { return }
         
         guard let answer = securityAnswerTextField.text, !answer.isEmpty else {
-            showAlert(title: "Error", message: "Please answer the security question.")
+            showFieldError(resetErrorLabel, "Enter the security answer.")
             return
         }
-        
+
         guard let newPassword = newPasswordTextField.text, !newPassword.isEmpty else {
-            showAlert(title: "Error", message: "Please enter a new password.")
+            showFieldError(resetErrorLabel, "Enter a new password.")
             return
         }
-        
+
         guard let confirmPassword = confirmPasswordTextField.text, !confirmPassword.isEmpty else {
-            showAlert(title: "Error", message: "Please confirm your password.")
+            showFieldError(resetErrorLabel, "Confirm the new password.")
             return
         }
-        
+
         guard newPassword == confirmPassword else {
-            showAlert(title: "Error", message: "Passwords do not match.")
+            showFieldError(resetErrorLabel, "Passwords do not match.")
             return
         }
+        resetErrorLabel.isHidden = true
 
         activityIndicator.startAnimating()
         
@@ -368,6 +401,11 @@ class ForgotPasswordViewController: UIViewController {
         dismiss(animated: true)
     }
     
+    private func showFieldError(_ label: UILabel, _ message: String) {
+        label.text = message
+        label.isHidden = false
+    }
+
     private func showAlert(title: String, message: String) {
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default))

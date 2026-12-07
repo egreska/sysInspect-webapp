@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "CONTEXT.md": {
-    "mtime": 1796410097.3394876,
-    "seen": 1796410798.593199,
-    "ast_hash": "17a25bbff45961d7fe0c19f8d22952f5",
+    "mtime": 1796531518.116985,
+    "seen": 1796531573.353479,
+    "ast_hash": "8cd13a46f2b2d38c4d9e43679df23679",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-08-27-multi-photo-inspection-item.md": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/AccountCreationViewController.swift": {
-    "mtime": 1796410556.614537,
-    "seen": 1796410798.593109,
-    "ast_hash": "b884c80eb642c288402dec1386f8dae7",
+    "mtime": 1796644274.3194482,
+    "seen": 1796644408.69007,
+    "ast_hash": "d27464af1b0a7ef38294ffbca37f87c2",
     "semantic_hash": ""
   },
   "Systems Inspector/AccountLockoutManager.swift": {
@@ -624,15 +624,15 @@
     "semantic_hash": ""
   },
   "Systems Inspector/AppDelegate.swift": {
-    "mtime": 1796416205.7399633,
-    "seen": 1796416295.2966201,
-    "ast_hash": "2766196bfa9e1c80c110f3c6cc8654d0",
+    "mtime": 1796644214.2704434,
+    "seen": 1796644408.690072,
+    "ast_hash": "1b7d75a1da0861273f5f54642bd01783",
     "semantic_hash": ""
   },
   "Systems Inspector/AppTheme.swift": {
-    "mtime": 1794376651.1573606,
-    "seen": 1794376738.440792,
-    "ast_hash": "197a7c4d8be016cd40c2883e41b48f02",
+    "mtime": 1796642678.6645482,
+    "seen": 1796642685.67737,
+    "ast_hash": "f2a5db9145e295a39ba75c9f077e51cc",
     "semantic_hash": ""
   },
   "Systems Inspector/Assets.xcassets/AccentColor.colorset/Contents.json": {
@@ -684,9 +684,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/CoreDataManager.swift": {
-    "mtime": 1796410518.012183,
-    "seen": 1796410798.593118,
-    "ast_hash": "5ca9380f2814e4b6ef166137470fe513",
+    "mtime": 1796531515.755795,
+    "seen": 1796531573.353405,
+    "ast_hash": "f36b9b4c657f3e1fb62964d8db368a71",
     "semantic_hash": ""
   },
   "Systems Inspector/Customer+SiteDocuments.swift": {
@@ -696,15 +696,15 @@
     "semantic_hash": ""
   },
   "Systems Inspector/CustomerDetailsViewController.swift": {
-    "mtime": 1796410532.8101313,
-    "seen": 1796410798.593119,
-    "ast_hash": "256417bff0bbdd33ecc60fc7020eec04",
+    "mtime": 1796643348.8501992,
+    "seen": 1796643396.949759,
+    "ast_hash": "6727f5b84f840237c03f32d474251e81",
     "semantic_hash": ""
   },
   "Systems Inspector/CustomerDirectoryViewController.swift": {
-    "mtime": 1794548925.2677643,
-    "seen": 1794549144.731818,
-    "ast_hash": "5c7d3ea17526618a274e3609fbc76769",
+    "mtime": 1796644262.6159196,
+    "seen": 1796644408.69008,
+    "ast_hash": "0675a299eab5bd818c3726e0b25371b4",
     "semantic_hash": ""
   },
   "Systems Inspector/CustomerDirectoryViewModel.swift": {
@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/EmptyStateView.swift": {
-    "mtime": 1794376658.0533917,
-    "seen": 1794376738.440803,
-    "ast_hash": "7ccc8b577371bf2c6556f263e8db2519",
+    "mtime": 1796643352.7674735,
+    "seen": 1796643396.949764,
+    "ast_hash": "a466d2edc6935dd7f3b12747c07c987d",
     "semantic_hash": ""
   },
   "Systems Inspector/FilterChipView.swift": {
@@ -756,9 +756,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/ForgotPasswordViewController.swift": {
-    "mtime": 1796410558.4933784,
-    "seen": 1796410798.5931258,
-    "ast_hash": "1116808fb45a6401664600e9095e34fe",
+    "mtime": 1796644292.9019496,
+    "seen": 1796644408.6900852,
+    "ast_hash": "ccdf1021d4c75e1ca88ad12642415470",
     "semantic_hash": ""
   },
   "Systems Inspector/HapticManager.swift": {
@@ -774,9 +774,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/HelpContentViewController.swift": {
-    "mtime": 1794494189.044007,
-    "seen": 1794494207.345655,
-    "ast_hash": "4fa2f7b18308f566940921b77298db71",
+    "mtime": 1796644220.9321985,
+    "seen": 1796644408.6900868,
+    "ast_hash": "89ae0c325f26bd28950f8fcf4d5e5c11",
     "semantic_hash": ""
   },
   "Systems Inspector/ImageCacheManager.swift": {
@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/InspectionItemFormViewController.swift": {
-    "mtime": 1796410529.7415073,
-    "seen": 1796410798.593131,
-    "ast_hash": "ed46def8a1db4bbe2cbc177b5543e754",
+    "mtime": 1796643373.4053462,
+    "seen": 1796643396.94977,
+    "ast_hash": "4702a33b95b9983ddaef9618c66d81dd",
     "semantic_hash": ""
   },
   "Systems Inspector/InspectionItemIntake.swift": {
@@ -840,15 +840,15 @@
     "semantic_hash": ""
   },
   "Systems Inspector/LoginViewController.swift": {
-    "mtime": 1795174658.4071434,
-    "seen": 1795174834.474894,
-    "ast_hash": "b844c3b5def16b8a20ffae078c30523b",
+    "mtime": 1796644267.0636625,
+    "seen": 1796644408.690093,
+    "ast_hash": "23ad2114a4ac96b1189cb925a46be8b1",
     "semantic_hash": ""
   },
   "Systems Inspector/MainTabBarController.swift": {
-    "mtime": 1794510243.5474048,
-    "seen": 1794510276.19197,
-    "ast_hash": "9a55e1e682532820c82d2aa372ddd500",
+    "mtime": 1796644213.5375106,
+    "seen": 1796644408.690094,
+    "ast_hash": "75a80c13dd22dd67be718fcd8e33ed09",
     "semantic_hash": ""
   },
   "Systems Inspector/PDFTableLayout.swift": {
@@ -918,9 +918,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/ReportViewController.swift": {
-    "mtime": 1796410536.187722,
-    "seen": 1796410798.593141,
-    "ast_hash": "61ec5c744111a0749be3efcde88cb2d0",
+    "mtime": 1796644348.6151912,
+    "seen": 1796644408.690101,
+    "ast_hash": "5b5db02c85fef552c55a4e9fbedebf52",
     "semantic_hash": ""
   },
   "Systems Inspector/SceneDelegate.swift": {
@@ -930,9 +930,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/SettingsViewController.swift": {
-    "mtime": 1794622570.926645,
-    "seen": 1794622714.425055,
-    "ast_hash": "957b1414d7809adc63e470b9e0298a09",
+    "mtime": 1796644392.2809887,
+    "seen": 1796644408.690104,
+    "ast_hash": "6ec3ad49dbb719202ce08523d68ca459",
     "semantic_hash": ""
   },
   "Systems Inspector/SiteDocumentFile.swift": {
@@ -1443,6 +1443,42 @@
     "mtime": 1796416216.1070452,
     "seen": 1796416295.296674,
     "ast_hash": "0a942cdc7646e26a81f2b5d7903b34ae",
+    "semantic_hash": ""
+  },
+  "docs/adr/0032-choices-are-the-inspections-a-report-is-picked-from.md": {
+    "mtime": 1796438153.9111052,
+    "seen": 1796531573.353496,
+    "ast_hash": "8da86de31448e6cff3286f6c83f1e0ea",
+    "semantic_hash": ""
+  },
+  "docs/adr/0033-confirmed-deletes-save-beside-the-write.md": {
+    "mtime": 1796490326.513672,
+    "seen": 1796531573.353497,
+    "ast_hash": "e2545693fe36d03341975b15da5ed637",
+    "semantic_hash": ""
+  },
+  "docs/adr/0034-a-customer-delete-is-staged.md": {
+    "mtime": 1796526015.7618163,
+    "seen": 1796531573.3534982,
+    "ast_hash": "be9a0a96d2069c221b532bf059280b9e",
+    "semantic_hash": ""
+  },
+  "docs/adr/0035-an-email-is-trimmed-whole-address.md": {
+    "mtime": 1796528613.9079232,
+    "seen": 1796531573.3534982,
+    "ast_hash": "5f56d0d51888b77e46525247bc8831e9",
+    "semantic_hash": ""
+  },
+  "docs/adr/0036-one-camera-path-names-the-next-step.md": {
+    "mtime": 1796529440.7932255,
+    "seen": 1796531573.3534982,
+    "ast_hash": "bd0b395a60b896a4365f11823419017a",
+    "semantic_hash": ""
+  },
+  "Systems Inspector/NarrowingSheetViewController.swift": {
+    "mtime": 1796644374.9973028,
+    "seen": 1796644408.690094,
+    "ast_hash": "1a46948f5d767f969524ec6ee2070192",
     "semantic_hash": ""
   }
 }

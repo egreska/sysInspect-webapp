@@ -19,6 +19,8 @@ class LoginViewController: UIViewController {
         textField.placeholder = "Email"
         textField.borderStyle = .roundedRect
         textField.keyboardType = .emailAddress
+        textField.textContentType = .username
+        textField.clearButtonMode = .whileEditing
         textField.autocapitalizationType = .none
         textField.font = AppTheme.font(.body)
         textField.adjustsFontForContentSizeCategory = true
@@ -31,10 +33,21 @@ class LoginViewController: UIViewController {
         textField.placeholder = "Password"
         textField.borderStyle = .roundedRect
         textField.isSecureTextEntry = true
+        textField.textContentType = .password
+        textField.clearButtonMode = .whileEditing
         textField.font = AppTheme.font(.body)
         textField.adjustsFontForContentSizeCategory = true
         textField.translatesAutoresizingMaskIntoConstraints = false
         return textField
+    }()
+
+    private let formErrorLabel: UILabel = {
+        let label = UILabel()
+        label.font = AppTheme.font(.footnote)
+        label.textColor = AppTheme.destructive
+        label.numberOfLines = 0
+        label.isHidden = true
+        return label
     }()
 
     private let loginButton: UIButton = {
@@ -150,6 +163,7 @@ class LoginViewController: UIViewController {
             makeProductMark(),
             emailTextField,
             passwordTextField,
+            formErrorLabel,
             loginButton,
             facialRecognitionButton,
             forgotPasswordButton,
@@ -379,13 +393,14 @@ class LoginViewController: UIViewController {
         let email = emailTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let password = passwordTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !email.isEmpty, !password.isEmpty else {
-            showAlert(title: "Error", message: "Please enter both email and password.")
+            showFormError("Enter an email and a password.")
             return
         }
         guard isValidEmail(email) else {
-            showAlert(title: "Invalid Email", message: "Please enter a valid email address.")
+            showFormError("Enter an email address.")
             return
         }
+        formErrorLabel.isHidden = true
         
         isAuthenticating = true
         showActivityIndicator(true)
@@ -567,6 +582,11 @@ class LoginViewController: UIViewController {
         let mainTabBarController = MainTabBarController()
         window.rootViewController = mainTabBarController
         UIView.transition(with: window, duration: 0.5, options: .transitionCrossDissolve, animations: nil, completion: nil)
+    }
+
+    private func showFormError(_ message: String) {
+        formErrorLabel.text = message
+        formErrorLabel.isHidden = false
     }
 
     private func showAlert(title: String, message: String) {

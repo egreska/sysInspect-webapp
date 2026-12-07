@@ -53,6 +53,7 @@ class CustomerDetailsViewController: UIViewController {
             UITraitUserInterfaceStyle.self
         ]) { (controller: Self, _: UITraitCollection) in
             controller.setupCustomerInfoHeader()
+            controller.applyNewInspectionButton()
         }
     }
     
@@ -91,6 +92,25 @@ class CustomerDetailsViewController: UIViewController {
     }
     
     // MARK: - Add Inspection Action
+    private func applyNewInspectionButton() {
+        var config = UIButton.Configuration.plain()
+        config.title = "New Inspection"
+        config.baseForegroundColor = AppTheme.primaryContrast
+        config.background.backgroundColor = AppTheme.primary
+        config.background.cornerRadius = AppTheme.buttonCornerRadius
+        config.titleLineBreakMode = .byWordWrapping
+        config.titleAlignment = .center
+        config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16)
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .preferredFont(forTextStyle: .headline)
+            return outgoing
+        }
+        newInspectionButton.configuration = config
+        newInspectionButton.titleLabel?.numberOfLines = 0
+        newInspectionButton.titleLabel?.textAlignment = .center
+    }
+
     @objc private func newInspectionTouchDown() {
         HapticManager.lightImpact()
         guard !UIAccessibility.isReduceMotionEnabled else { return }
@@ -121,11 +141,7 @@ class CustomerDetailsViewController: UIViewController {
         headerView.layer.cornerRadius = AppTheme.cardCornerRadius
         headerView.clipsToBounds = true
         
-        newInspectionButton.setTitle("New Inspection", for: .normal)
-        newInspectionButton.backgroundColor = AppTheme.primary
-        newInspectionButton.setTitleColor(AppTheme.primaryContrast, for: .normal)
-        newInspectionButton.titleLabel?.font = .preferredFont(forTextStyle: .headline)
-        newInspectionButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        applyNewInspectionButton()
         newInspectionButton.layer.cornerRadius = AppTheme.buttonCornerRadius
         newInspectionButton.layer.shadowColor = UIColor.label.cgColor
         newInspectionButton.layer.shadowOffset = CGSize(width: 0, height: 2)
@@ -173,7 +189,7 @@ class CustomerDetailsViewController: UIViewController {
             newInspectionButton.topAnchor.constraint(equalTo: headerView.bottomAnchor, constant: 16),
             newInspectionButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             newInspectionButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            newInspectionButton.heightAnchor.constraint(equalToConstant: 50),
+            newInspectionButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
             
             // Table view constraints
             tableView.topAnchor.constraint(equalTo: newInspectionButton.bottomAnchor, constant: 16),
@@ -957,7 +973,7 @@ class InspectionItemDetailViewController: UIViewController {
 
         let symbolName = importance.isImmediate ? "exclamationmark.triangle.fill" : "eye.fill"
         let icon = UIImageView(image: UIImage(systemName: symbolName))
-        icon.tintColor = importance.isImmediate ? AppTheme.attention : AppTheme.monitor
+        icon.tintColor = .label
         icon.setContentHuggingPriority(.required, for: .horizontal)
         icon.setContentCompressionResistancePriority(.required, for: .horizontal)
 
@@ -965,7 +981,7 @@ class InspectionItemDetailViewController: UIViewController {
         phrase.text = importance.phrase
         phrase.font = AppTheme.font(.body)
         phrase.adjustsFontForContentSizeCategory = true
-        phrase.textColor = importance.isImmediate ? AppTheme.attention : AppTheme.textPrimary
+        phrase.textColor = .label
         phrase.numberOfLines = 0
 
         let row = UIStackView(arrangedSubviews: [icon, phrase])

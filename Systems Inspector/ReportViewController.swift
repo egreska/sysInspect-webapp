@@ -42,18 +42,12 @@ class ReportViewController: UIViewController {
     }()
     
     // MARK: - Color and Style Constants
-        private struct SortStyles {
-            // Use emoji and text formatting for visual distinction
-            static let itemLevelPrefix = "🔵 " // Blue circle for item-level
-            static let inspectionLevelPrefix = "🟢 " // Green circle for inspection-level
-            static let selectedPrefix = "✅ " // Checkmark for selected
-            static let separatorPrefix = "━━━━ " // Visual separator
-        }
-    
+
     // MARK: - View Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
+        installSortMenu()
         rebuildFilterChips()
         fetchInspections()
         setupAccessibilityOrder()
@@ -61,7 +55,6 @@ class ReportViewController: UIViewController {
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        tabBarController?.viewControllers?[1].tabBarItem.badgeValue = nil
         fetchInspections()
     }
     
@@ -71,7 +64,7 @@ class ReportViewController: UIViewController {
     
     // MARK: - UI Setup
     private func setupUI() {
-        title = "Generate Reports"
+        title = "Reports"
         view.backgroundColor = AppTheme.background
         
         tableView.register(SubtitleCell.self, forCellReuseIdentifier: "InspectionCell")
@@ -94,7 +87,7 @@ class ReportViewController: UIViewController {
         configureChoiceButton(sortButton, title: "Entry Order", symbolName: "arrow.up.arrow.down")
         sortButton.accessibilityLabel = "Sort"
         sortButton.accessibilityValue = "Entry Order"
-        sortButton.addTarget(self, action: #selector(showSortOptions), for: .touchUpInside)
+        sortButton.showsMenuAsPrimaryAction = true
         sortButton.translatesAutoresizingMaskIntoConstraints = false
         
         // Setup Generate PDF Button
@@ -105,6 +98,7 @@ class ReportViewController: UIViewController {
         generatePDFButton.setTitleColor(AppTheme.primaryContrast, for: .normal)
         generatePDFButton.layer.cornerRadius = 8
         generatePDFButton.translatesAutoresizingMaskIntoConstraints = false
+        applyPDFButtonWrapping()
         
         // Setup Generate CSV Button
         configureCSVButton()
@@ -165,7 +159,8 @@ class ReportViewController: UIViewController {
             buttonStack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             buttonStack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             buttonStack.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
-            buttonStack.heightAnchor.constraint(equalToConstant: 50)
+            generatePDFButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+            generateCSVButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
         ])
     }
     
@@ -305,148 +300,50 @@ class ReportViewController: UIViewController {
     
     // MARK: - Button Actions
     @objc private func showFilterOptions() {
-        let alertController = UIAlertController(title: "Filter Reports", message: "Select filter criteria", preferredStyle: .actionSheet)
-        
-        alertController.addAction(UIAlertAction(title: "By Customer", style: .default) { [weak self] _ in
-            self?.showCustomerFilterInput()
-        })
-        
-        alertController.addAction(UIAlertAction(title: "By Date", style: .default) { [weak self] _ in
-            self?.showDateFilterInput()
-        })
-        
-        alertController.addAction(UIAlertAction(title: "By Inspector Name", style: .default) { [weak self] _ in
-            self?.showInspectorFilterInput()
-        })
-        
-        let presets = FilterPresetStorage.load()
-        if !presets.isEmpty {
-            alertController.addAction(UIAlertAction(title: "Load preset…", style: .default) { [weak self] _ in
-                self?.showPresetPicker(presets: presets)
-            })
+        let sheet = NarrowingSheetViewController(filters: activeFilters)
+        sheet.onApply = { [weak self] filters in
+            guard let self else { return }
+            self.activeFilters = filters
+            self.rebuildFilterChips()
+            self.fetchInspections()
         }
-        
-        if !activeFilters.isEmpty {
-            alertController.addAction(UIAlertAction(title: "Save this filter…", style: .default) { [weak self] _ in
-                self?.showSavePresetPrompt()
-            })
+        let navigation = UINavigationController(rootViewController: sheet)
+        if let presentation = navigation.sheetPresentationController {
+            presentation.detents = [.large()]
+            presentation.prefersGrabberVisible = true
         }
-        
-        alertController.addAction(UIAlertAction(title: "Clear All Filters", style: .destructive) { [weak self] _ in
-            self?.activeFilters = []
-            self?.rebuildFilterChips()
-            self?.fetchInspections()
-        })
-        
-        alertController.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        
-        // For iPad support
-        if let popoverController = alertController.popoverPresentationController {
-            popoverController.sourceView = filterButton
-            popoverController.sourceRect = filterButton.bounds
-        }
-        
-        present(alertController, animated: true)
+        present(navigation, animated: true)
     }
-    
-    // MARK: - Fixed Sort Options Method
-        @objc private func showSortOptions() {
-            let alertController = UIAlertController(title: "Sort Reports", message: "🔵 Item Sorting  🟢 Inspection Sorting", preferredStyle: .actionSheet)
-            
-            // ITEM-LEVEL SORTING (Blue indicators)
-            let entryOrderAction = UIAlertAction(
-                title: createSortTitle("As Entered (Original Order)", isItemLevel: true, isSelected: selectedSortCriteria == .entryOrder),
-                style: .default
-            ) { [weak self] _ in
-                self?.updateSortCriteria(.entryOrder, title: "Entry Order")
-            }
-            alertController.addAction(entryOrderAction)
-            
-            let importanceAction = UIAlertAction(
-                title: createSortTitle("By Importance", isItemLevel: true, isSelected: selectedSortCriteria == .importance),
-                style: .default
-            ) { [weak self] _ in
-                self?.updateSortCriteria(.importance, title: "Importance")
-            }
-            alertController.addAction(importanceAction)
-            
-            let primaryLocationAction = UIAlertAction(
-                title: createSortTitle("By Primary Location", isItemLevel: true, isSelected: selectedSortCriteria == .primaryLocation),
-                style: .default
-            ) { [weak self] _ in
-                self?.updateSortCriteria(.primaryLocation, title: "Primary Location")
-            }
-            alertController.addAction(primaryLocationAction)
-            
-            let issueAction = UIAlertAction(
-                title: createSortTitle("By Issue Type", isItemLevel: true, isSelected: selectedSortCriteria == .issue),
-                style: .default
-            ) { [weak self] _ in
-                self?.updateSortCriteria(.issue, title: "Issue Type")
-            }
-            alertController.addAction(issueAction)
-            
-            // SEPARATOR - FIXED: Added the missing parameter
-            let separatorAction = UIAlertAction(title: "━━━━ Inspection Sorting ━━━━", style: .default) { _ in
-                // Empty action - separator only
-            }
-            separatorAction.isEnabled = false
-            alertController.addAction(separatorAction)
-            
-            // INSPECTION-LEVEL SORTING (Green indicators)
-            let dateAction = UIAlertAction(
-                title: createSortTitle("By Date", isItemLevel: false, isSelected: selectedSortCriteria == .date),
-                style: .default
-            ) { [weak self] _ in
-                self?.updateSortCriteria(.date, title: "Date")
-            }
-            alertController.addAction(dateAction)
-            
-            let customerAction = UIAlertAction(
-                title: createSortTitle("By Customer", isItemLevel: false, isSelected: selectedSortCriteria == .customer),
-                style: .default
-            ) { [weak self] _ in
-                self?.updateSortCriteria(.customer, title: "Customer")
-            }
-            alertController.addAction(customerAction)
-            
-            // CANCEL ACTION
-            alertController.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-            
-            // For iPad support
-            if let popoverController = alertController.popoverPresentationController {
-                popoverController.sourceView = sortButton
-                popoverController.sourceRect = sortButton.bounds
-            }
-            
-            present(alertController, animated: true)
-        }
-        
-        // MARK: - Helper Methods
-        
-        private func createSortTitle(_ baseTitle: String, isItemLevel: Bool, isSelected: Bool) -> String {
-            var title = ""
-            
-            if isSelected {
-                title = SortStyles.selectedPrefix + baseTitle
-            } else if isItemLevel {
-                title = SortStyles.itemLevelPrefix + baseTitle
-            } else {
-                title = SortStyles.inspectionLevelPrefix + baseTitle
-            }
-            
-            return title
-        }
-        
-        private func updateSortCriteria(_ criteria: SortCriteria, title: String) {
-            selectedSortCriteria = criteria
-            configureChoiceButton(sortButton, title: title, symbolName: "arrow.up.arrow.down")
-            sortButton.accessibilityLabel = "Sort"
-            sortButton.accessibilityValue = title
-            fetchInspections()
-        }
 
-        private func configureChoiceButton(_ button: UIButton, title: String, symbolName: String) {
+    private func installSortMenu() {
+        func choice(_ title: String, _ criteria: SortCriteria, buttonTitle: String) -> UIAction {
+            UIAction(title: title, state: selectedSortCriteria == criteria ? .on : .off) { [weak self] _ in
+                self?.updateSortCriteria(criteria, title: buttonTitle)
+            }
+        }
+        let item = UIMenu(title: "Item", options: .displayInline, children: [
+            choice("As Entered", .entryOrder, buttonTitle: "Entry Order"),
+            choice("Importance", .importance, buttonTitle: "Importance"),
+            choice("Primary Location", .primaryLocation, buttonTitle: "Primary Location"),
+            choice("Issue Type", .issue, buttonTitle: "Issue Type")
+        ])
+        let inspection = UIMenu(title: "Inspection", options: .displayInline, children: [
+            choice("Date", .date, buttonTitle: "Date"),
+            choice("Customer", .customer, buttonTitle: "Customer")
+        ])
+        sortButton.menu = UIMenu(children: [item, inspection])
+    }
+
+    private func updateSortCriteria(_ criteria: SortCriteria, title: String) {
+        selectedSortCriteria = criteria
+        configureChoiceButton(sortButton, title: title, symbolName: "arrow.up.arrow.down")
+        sortButton.accessibilityLabel = "Sort"
+        sortButton.accessibilityValue = title
+        installSortMenu()
+        fetchInspections()
+    }
+
+    private func configureChoiceButton(_ button: UIButton, title: String, symbolName: String) {
             var config = UIButton.Configuration.plain()
             config.title = title
             config.image = UIImage(systemName: symbolName)
@@ -465,6 +362,21 @@ class ReportViewController: UIViewController {
             button.configuration = config
         }
 
+        private func applyPDFButtonWrapping() {
+            var config = UIButton.Configuration.plain()
+            config.title = "Generate PDF Report"
+            config.baseForegroundColor = AppTheme.primaryContrast
+            config.background.backgroundColor = AppTheme.primary
+            config.background.cornerRadius = 8
+            config.titleLineBreakMode = .byWordWrapping
+            config.titleAlignment = .center
+            config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 8, bottom: 12, trailing: 8)
+            generatePDFButton.configuration = config
+            generatePDFButton.titleLabel?.numberOfLines = 0
+            generatePDFButton.titleLabel?.textAlignment = .center
+            generatePDFButton.setContentCompressionResistancePriority(.required, for: .vertical)
+        }
+
         private func configureCSVButton() {
             var config = UIButton.Configuration.plain()
             config.title = "Generate CSV Report"
@@ -475,13 +387,17 @@ class ReportViewController: UIViewController {
             config.background.strokeColor = AppTheme.primary
             config.background.strokeWidth = 1
             config.background.cornerRadius = 8
-            config.titleLineBreakMode = .byTruncatingTail
+            config.titleLineBreakMode = .byWordWrapping
+            config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 8, bottom: 12, trailing: 8)
             config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
                 var outgoing = incoming
                 outgoing.font = AppTheme.fontMedium(.subheadline)
                 return outgoing
             }
             generateCSVButton.configuration = config
+            generateCSVButton.titleLabel?.numberOfLines = 0
+            generateCSVButton.titleLabel?.textAlignment = .center
+            generateCSVButton.setContentCompressionResistancePriority(.required, for: .vertical)
         }
         
         // MARK: - Report
@@ -573,7 +489,7 @@ class ReportViewController: UIViewController {
         case .joinFailed:
             showAlert(message: CombinedPDFJoinRule.mixedSelectionMessage)
         case .empty, .failed:
-            showAlert(message: "We couldn't generate the report. Please try again.")
+            showAlert(message: "Couldn't generate the report. Try again.")
         }
     }
     
@@ -627,7 +543,7 @@ class ReportViewController: UIViewController {
             #if DEBUG
             print("Error saving report package: \(error)")
             #endif
-            showAlert(message: "We couldn't save the report files. Please try again.")
+            showAlert(message: "Couldn't save the report files. Try again.")
         }
     }
 
@@ -645,160 +561,10 @@ class ReportViewController: UIViewController {
             #if DEBUG
             print("Error saving report: \(error)")
             #endif
-            showAlert(message: "We couldn't save the report. Please try again.")
+            showAlert(message: "Couldn't save the report. Try again.")
         }
     }
 
-    
-    // MARK: - Filter Input Methods
-    private func showCustomerFilterInput() {
-        let alertController = UIAlertController(title: "Filter by Customer", message: "Enter customer name", preferredStyle: .alert)
-        
-        alertController.addTextField { textField in
-            textField.placeholder = "Customer name"
-            
-            // Pre-fill with existing filter value if any
-            if let existingFilter = self.activeFilters.first(where: { $0.key == "customer" }) {
-                textField.text = existingFilter.value
-            }
-        }
-        
-        alertController.addAction(UIAlertAction(title: "Apply Filter", style: .default) { [weak self] _ in
-            guard let customerName = alertController.textFields?.first?.text, !customerName.isEmpty else { return }
-            
-            // Remove any existing customer filters
-            self?.activeFilters.removeAll { $0.key == "customer" }
-            
-            // Add the new filter
-            self?.activeFilters.append(Filter(key: "customer", value: customerName))
-            self?.rebuildFilterChips()
-            self?.fetchInspections()
-        })
-        
-        alertController.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        
-        present(alertController, animated: true)
-    }
-    
-    private func showDateFilterInput() {
-        let alert = UIAlertController(title: "Filter by Date", message: "Choose date range", preferredStyle: .actionSheet)
-        
-        alert.addAction(UIAlertAction(title: "Last 7 days", style: .default) { [weak self] _ in
-            self?.applyDateFilter(value: "7days")
-        })
-        alert.addAction(UIAlertAction(title: "Last 30 days", style: .default) { [weak self] _ in
-            self?.applyDateFilter(value: "30days")
-        })
-        alert.addAction(UIAlertAction(title: "Custom range…", style: .default) { [weak self] _ in
-            self?.showCustomDateRangeInput()
-        })
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        
-        if let popover = alert.popoverPresentationController {
-            popover.sourceView = filterButton
-            popover.sourceRect = filterButton.bounds
-        }
-        present(alert, animated: true)
-    }
-    
-    private func showCustomDateRangeInput() {
-        let alert = UIAlertController(title: "Custom Date Range", message: "Enter start and end dates (YYYY-MM-DD)", preferredStyle: .alert)
-        
-        alert.addTextField { field in
-            field.placeholder = "Start date (YYYY-MM-DD)"
-            if let existing = self.activeFilters.first(where: { $0.key == "date" && $0.value.hasPrefix("custom:") }) {
-                let parts = existing.value.split(separator: ":")
-                if parts.count >= 2 { field.text = String(parts[1]) }
-            }
-        }
-        alert.addTextField { field in
-            field.placeholder = "End date (YYYY-MM-DD)"
-            if let existing = self.activeFilters.first(where: { $0.key == "date" && $0.value.hasPrefix("custom:") }) {
-                let parts = existing.value.split(separator: ":")
-                if parts.count >= 3 { field.text = String(parts[2]) }
-            }
-        }
-        
-        alert.addAction(UIAlertAction(title: "Apply", style: .default) { [weak self] _ in
-            guard let startStr = alert.textFields?[0].text, !startStr.isEmpty,
-                  let endStr = alert.textFields?[1].text, !endStr.isEmpty else { return }
-            guard let start = DateFormatters.date(from: startStr, using: DateFormatters.isoDate),
-                  let end = DateFormatters.date(from: endStr, using: DateFormatters.isoDate),
-                  start <= end else {
-                self?.showAlert(message: "Invalid dates. Use YYYY-MM-DD and ensure start ≤ end.")
-                return
-            }
-            let value = "custom:\(startStr):\(endStr)"
-            self?.applyDateFilter(value: value)
-        })
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        present(alert, animated: true)
-    }
-    
-    private func showSavePresetPrompt() {
-        let alert = UIAlertController(title: "Save Filter Preset", message: "Enter a name for this filter", preferredStyle: .alert)
-        alert.addTextField { $0.placeholder = "e.g. Monthly Acme" }
-        alert.addAction(UIAlertAction(title: "Save", style: .default) { [weak self] _ in
-            guard let name = alert.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else { return }
-            let preset = FilterPreset(name: name, filters: self?.activeFilters ?? [])
-            FilterPresetStorage.add(preset)
-        })
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        present(alert, animated: true)
-    }
-    
-    private func showPresetPicker(presets: [FilterPreset]) {
-        let alert = UIAlertController(title: "Load Preset", message: nil, preferredStyle: .actionSheet)
-        for preset in presets {
-            alert.addAction(UIAlertAction(title: preset.name, style: .default) { [weak self] _ in
-                self?.activeFilters = preset.filters
-                self?.rebuildFilterChips()
-                self?.fetchInspections()
-            })
-        }
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        if let popover = alert.popoverPresentationController {
-            popover.sourceView = filterButton
-            popover.sourceRect = filterButton.bounds
-        }
-        present(alert, animated: true)
-    }
-    
-    private func applyDateFilter(value: String) {
-        activeFilters.removeAll { $0.key == "date" }
-        activeFilters.append(Filter(key: "date", value: value))
-        rebuildFilterChips()
-        fetchInspections()
-    }
-    
-    private func showInspectorFilterInput() {
-        let alertController = UIAlertController(title: "Filter by Inspector Name", message: "Enter an Inspector Name", preferredStyle: .alert)
-        
-        alertController.addTextField { textField in
-            textField.placeholder = "Inspector Name"
-            
-            // Pre-fill with existing filter value if any
-            if let existingFilter = self.activeFilters.first(where: { $0.key == "inspector" }) {
-                textField.text = existingFilter.value
-            }
-        }
-        
-        alertController.addAction(UIAlertAction(title: "Apply Filter", style: .default) { [weak self] _ in
-            guard let inspectorName = alertController.textFields?.first?.text, !inspectorName.isEmpty else { return }
-            
-            // Remove any existing inspector filters
-            self?.activeFilters.removeAll { $0.key == "inspector" }
-            
-            // Add the new filter
-            self?.activeFilters.append(Filter(key: "inspector", value: inspectorName))
-            self?.rebuildFilterChips()
-            self?.fetchInspections()
-        })
-        
-        alertController.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        
-        present(alertController, animated: true)
-    }
     
     // MARK: - Helper Methods
     private func showAlert(message: String) {
