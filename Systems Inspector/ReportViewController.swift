@@ -232,18 +232,10 @@ class ReportViewController: UIViewController {
     }
     
     private func displayLabel(for filter: Filter) -> String {
-        switch filter.key {
-        case "date":
-            if filter.value == "7days" { return "Last 7 days" }
-            if filter.value == "30days" { return "Last 30 days" }
-            if filter.value.hasPrefix("custom:") {
-                let parts = filter.value.split(separator: ":")
-                if parts.count >= 3 { return "\(parts[1]) – \(parts[2])" }
-            }
-            return filter.value
-        default:
-            return filter.value
+        if filter.key == "date", let window = DateWindow.parse(filter.value) {
+            return window.sentence()
         }
+        return filter.value
     }
     
     private func removeFilter(at index: Int) {

@@ -13,11 +13,19 @@ enum ReportSnapshotMapper {
     static func snapshot(from inspection: Inspection, includePhotos: Bool = true) -> ReportInspectionSnapshot {
         let customer: ReportCustomerSnapshot?
         if let record = inspection.customer {
+            let postal = PostalAddress.lines(
+                street: record.address,
+                city: record.city,
+                state: record.state,
+                zip: record.zipCode
+            )
             customer = ReportCustomerSnapshot(
                 id: record.id?.uuidString ?? record.objectID.uriRepresentation().absoluteString,
                 name: record.name ?? "",
                 site: record.site,
-                address: record.address
+                address: postal.oneLine,
+                street: postal.street,
+                cityLine: postal.cityLine
             )
         } else {
             customer = nil

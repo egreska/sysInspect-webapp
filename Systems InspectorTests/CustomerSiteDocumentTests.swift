@@ -151,8 +151,7 @@ final class CustomerSiteDocumentTests: XCTestCase {
         let pdf = Data([0x25, 0x50, 0x44, 0x46])
         let kept = await Customer.siteDocumentEntry(
             data: pdf,
-            contentType: "public.pdf",
-            filename: "plan.pdf",
+            filename: "notes.txt",
             existingCount: 0
         )
         guard case .document(let pdfFile) = kept else {
@@ -160,13 +159,12 @@ final class CustomerSiteDocumentTests: XCTestCase {
         }
         XCTAssertNil(pdfFile.id)
         XCTAssertEqual(pdfFile.data, pdf)
-        XCTAssertEqual(pdfFile.filename, "plan.pdf")
+        XCTAssertEqual(pdfFile.filename, "notes.txt")
         XCTAssertEqual(pdfFile.contentType, "public.pdf")
 
         let png = try XCTUnwrap(image.pngData())
         let converted = await Customer.siteDocumentEntry(
             data: png,
-            contentType: "public.png",
             filename: "nameplate.png",
             existingCount: 0
         )
@@ -177,10 +175,10 @@ final class CustomerSiteDocumentTests: XCTestCase {
         XCTAssertEqual(pngFile.filename, "nameplate.jpg")
         XCTAssertNotNil(UIImage(data: pngFile.data))
 
-        let oversized = Data(count: Customer.maxSiteDocumentBytes + 1)
+        var oversized = Data("%PDF".utf8)
+        oversized.append(Data(count: Customer.maxSiteDocumentBytes))
         let tooLarge = await Customer.siteDocumentEntry(
             data: oversized,
-            contentType: "public.pdf",
             filename: "big.pdf",
             existingCount: 0
         )
@@ -193,15 +191,13 @@ final class CustomerSiteDocumentTests: XCTestCase {
         let garbage = Data([0x00, 0x01])
         let unreadable = await Customer.siteDocumentEntry(
             data: garbage,
-            contentType: "public.jpeg",
-            filename: "x.jpg",
+            filename: "plan.pdf",
             existingCount: 0
         )
         XCTAssertEqual(unreadable, .unreadable)
 
         let fullGarbage = await Customer.siteDocumentEntry(
             data: garbage,
-            contentType: "public.jpeg",
             filename: "x.jpg",
             existingCount: Customer.maxSiteDocumentCount
         )
@@ -209,7 +205,6 @@ final class CustomerSiteDocumentTests: XCTestCase {
 
         let fullOversized = await Customer.siteDocumentEntry(
             data: oversized,
-            contentType: "public.pdf",
             filename: "big.pdf",
             existingCount: Customer.maxSiteDocumentCount
         )

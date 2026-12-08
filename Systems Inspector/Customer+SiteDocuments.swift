@@ -52,14 +52,12 @@ extension Customer {
 
     static func siteDocumentEntry(
         data: Data,
-        contentType: String,
         filename: String,
         existingCount: Int
     ) async -> SiteDocumentEntry {
         guard existingCount < maxSiteDocumentCount else { return .full }
         guard let stored = await StoredPhoto.siteDocumentPhotoOffMain(
             data: data,
-            contentType: contentType,
             filename: filename
         ) else {
             return .unreadable

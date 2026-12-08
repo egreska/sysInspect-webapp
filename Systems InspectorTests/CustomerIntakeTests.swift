@@ -60,7 +60,7 @@ final class CustomerIntakeTests: XCTestCase {
             state: " tx ",
             zipCode: " 75201 "
         )
-        let customer = CustomerIntake.create(form: form, in: context)
+        let customer = CustomerIntake.create(form: form, in: context, syncIsPaused: false)
         XCTAssertNotNil(customer)
         XCTAssertEqual(customer?.name, "Acme Racks")
         XCTAssertEqual(customer?.site, "Warehouse")
@@ -73,6 +73,13 @@ final class CustomerIntakeTests: XCTestCase {
         XCTAssertEqual(customer?.userId, userId)
         XCTAssertNotNil(customer?.id)
         XCTAssertNotNil(customer?.createdDate)
+        XCTAssertFalse(customer?.pendingSync ?? true)
+    }
+
+    func testCreateWhileSyncIsPausedMarksPendingSync() {
+        UserManager.shared.startSession(userId: UUID())
+        let customer = CustomerIntake.create(form: CustomerFormState(name: "Acme"), in: context, syncIsPaused: true)
+        XCTAssertTrue(customer?.pendingSync ?? false)
     }
 
     func testCreateClearsEmptyOptionalFields() {

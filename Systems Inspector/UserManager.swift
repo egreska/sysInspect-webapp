@@ -12,6 +12,11 @@ import UIKit
 import CommonCrypto
 
 class UserManager {
+    /// UserDefaults is thread-safe. This SDK does not mark the class Sendable.
+    private struct SendableUserDefaults: @unchecked Sendable {
+        let raw: UserDefaults
+    }
+
     static let shared = UserManager()
     
     private let coreDataManager: CoreDataManager
@@ -57,7 +62,7 @@ class UserManager {
         in context: NSManagedObjectContext
     ) async -> Bool {
         let prelude = context.performAndWait {
-            self.creationPrelude(
+            Self.creationPrelude(
                 email: email,
                 securityAnswer: securityAnswer,
                 in: context
@@ -70,15 +75,21 @@ class UserManager {
               let answerRecord = await answerRecord else {
             return false
         }
-        return context.performAndWait {
-            self.insertCreatedUser(
+        let secrets = secrets
+        let userId = context.performAndWait {
+            Self.insertCreatedUser(
                 email: email,
                 securityQuestion: securityQuestion,
                 password: passwordRecord,
                 answer: answerRecord,
+                secrets: secrets,
                 in: context
             )
         }
+        guard let userId else { return false }
+        AnalyticsManager.shared.logAccountCreated()
+        startSession(userId: userId)
+        return true
     }
 
     private enum CreationPrelude {
@@ -86,7 +97,7 @@ class UserManager {
         case ready(answer: String)
     }
 
-    private func creationPrelude(
+    private static func creationPrelude(
         email: String,
         securityAnswer: String,
         in context: NSManagedObjectContext
@@ -100,13 +111,14 @@ class UserManager {
         return .ready(answer: SessionSecretRules.normalizedAnswer(securityAnswer))
     }
 
-    private func insertCreatedUser(
+    private static func insertCreatedUser(
         email: String,
         securityQuestion: String,
         password passwordRecord: (hash: String, salt: Data),
         answer answerRecord: (hash: String, salt: Data),
+        secrets: SessionSecretStore,
         in context: NSManagedObjectContext
-    ) -> Bool {
+    ) -> UUID? {
         let user = User(context: context)
         let userId = UUID()
         user.id = userId
@@ -126,21 +138,19 @@ class UserManager {
         secret.securityAnswerIterations = SessionSecretRules.iterations
         guard secrets.save(secret, userId: userId) else {
             context.delete(user)
-            return false
+            return nil
         }
 
         do {
             try context.save()
-            AnalyticsManager.shared.logAccountCreated()
-            startSession(userId: userId)
-            return true
+            return userId
         } catch {
             secrets.delete(userId: userId)
             context.delete(user)
             #if DEBUG
             print("❌ Error creating user: \(error)")
             #endif
-            return false
+            return nil
         }
     }
 
@@ -152,20 +162,25 @@ class UserManager {
         forEmail email: String,
         in context: NSManagedObjectContext
     ) async -> PasswordCheck {
+        let secrets = secrets
+        let defaults = SendableUserDefaults(raw: defaults)
         let gate = context.performAndWait {
-            self.loginGate(email: email, in: context)
+            Self.loginGate(email: email, secrets: secrets, defaults: defaults, in: context)
         }
         return await resolve(gate, password: password, in: context, loggingIn: true)
     }
 
     func checkSessionPassword(_ password: String, in context: NSManagedObjectContext) async -> PasswordCheck {
+        let sessionUserId = sessionUserId
+        let secrets = secrets
+        let defaults = SendableUserDefaults(raw: defaults)
         let gate: LoginGate? = context.performAndWait {
-            guard let id = self.sessionUserId,
-                  let user = self.fetchActiveUser(id: id, in: context),
+            guard let id = sessionUserId,
+                  let user = Self.fetchActiveUser(id: id, in: context),
                   let email = user.email else {
                 return nil
             }
-            return self.loginGate(email: email, in: context)
+            return Self.loginGate(email: email, secrets: secrets, defaults: defaults, in: context)
         }
         guard let gate else { return .absent }
         return await resolve(gate, password: password, in: context, loggingIn: false)
@@ -173,7 +188,7 @@ class UserManager {
 
     func beginSession(userID: UUID, in context: NSManagedObjectContext, method: String) -> Bool {
         let saved = context.performAndWait { () -> Bool in
-            guard let user = self.fetchActiveUser(id: userID, in: context) else { return false }
+            guard let user = Self.fetchActiveUser(id: userID, in: context) else { return false }
             user.lastLoginDate = Date()
             do {
                 try context.save()
@@ -224,11 +239,16 @@ class UserManager {
         case ready(userID: UUID, hash: String, salt: Data?, iterations: Int?)
     }
 
-    private func loginGate(email: String, in context: NSManagedObjectContext) -> LoginGate {
+    private static func loginGate(
+        email: String,
+        secrets: SessionSecretStore,
+        defaults: SendableUserDefaults,
+        in context: NSManagedObjectContext
+    ) -> LoginGate {
         let fetchRequest: NSFetchRequest<User> = User.fetchRequest()
         fetchRequest.predicate = NSPredicate(format: "email == %@ AND isActive == YES", email.lowercased())
         guard let user = try? context.fetch(fetchRequest).first else { return .noUser }
-        absorbSyncedSecrets(for: user, defaults: defaults, in: context)
+        absorbSyncedSecrets(for: user, secrets: secrets, defaults: defaults, in: context)
         guard let userId = user.id,
               let secret = secrets.load(userId: userId),
               secret.hasPassword,
@@ -256,9 +276,10 @@ class UserManager {
         in context: NSManagedObjectContext
     ) async {
         guard let record = await hashPasswordSecureOffMain(password) else { return }
+        let secrets = secrets
         context.performAndWait {
-            let existing = self.secrets.load(userId: userID) ?? SessionSecret()
-            _ = self.storeDerivedPassword(record, userId: userID, preserving: existing)
+            let existing = secrets.load(userId: userID) ?? SessionSecret()
+            _ = Self.storeDerivedPassword(record, userId: userID, preserving: existing, secrets: secrets)
         }
     }
     
@@ -270,10 +291,10 @@ class UserManager {
             #endif
             return false
         }
-        return userExists(email: email, in: CoreDataManager.shared.context)
+        return Self.userExists(email: email, in: CoreDataManager.shared.context)
     }
 
-    func userExists(email: String, in context: NSManagedObjectContext) -> Bool {
+    static func userExists(email: String, in context: NSManagedObjectContext) -> Bool {
         let fetchRequest: NSFetchRequest<User> = User.fetchRequest()
         fetchRequest.predicate = NSPredicate(format: "email == %@", email.lowercased())
         do {
@@ -297,7 +318,7 @@ class UserManager {
         guard let id = sessionUserId ?? storedSessionUserId else {
             return nil
         }
-        return fetchActiveUser(id: id, in: CoreDataManager.shared.context)
+        return Self.fetchActiveUser(id: id, in: CoreDataManager.shared.context)
     }
     
     // MARK: - Session Management
@@ -356,7 +377,7 @@ class UserManager {
         defaults.removeObject(forKey: SessionKeys.legacyEmail)
     }
 
-    private func fetchActiveUser(id: UUID, in context: NSManagedObjectContext) -> User? {
+    private static func fetchActiveUser(id: UUID, in context: NSManagedObjectContext) -> User? {
         let fetchRequest: NSFetchRequest<User> = User.fetchRequest()
         fetchRequest.predicate = NSPredicate(format: "id == %@ AND isActive == YES", id as CVarArg)
         fetchRequest.fetchLimit = 1
@@ -364,6 +385,15 @@ class UserManager {
     }
 
     func absorbSyncedSecrets(for user: User, defaults: UserDefaults, in context: NSManagedObjectContext) {
+        Self.absorbSyncedSecrets(for: user, secrets: secrets, defaults: SendableUserDefaults(raw: defaults), in: context)
+    }
+
+    private static func absorbSyncedSecrets(
+        for user: User,
+        secrets: SessionSecretStore,
+        defaults: SendableUserDefaults,
+        in context: NSManagedObjectContext
+    ) {
         guard let userId = user.id else { return }
         var secret = secrets.load(userId: userId) ?? SessionSecret()
         var dirty = false
@@ -381,10 +411,10 @@ class UserManager {
                 secret.securityAnswerIterations = user.securityAnswerSalt == nil ? nil : SessionSecretRules.iterations
                 dirty = true
             } else if let email = user.email?.lowercased(),
-                      let hash = defaults.string(forKey: "securityAnswer_\(email)") {
-                secret.securityQuestion = defaults.string(forKey: "securityQuestion_\(email)")
+                      let hash = defaults.raw.string(forKey: "securityAnswer_\(email)") {
+                secret.securityQuestion = defaults.raw.string(forKey: "securityQuestion_\(email)")
                 secret.securityAnswerHash = hash
-                secret.securityAnswerSalt = defaults.data(forKey: "securityAnswerSalt_\(email)")
+                secret.securityAnswerSalt = defaults.raw.data(forKey: "securityAnswerSalt_\(email)")
                 secret.securityAnswerIterations = secret.securityAnswerSalt == nil ? nil : SessionSecretRules.iterations
                 dirty = true
             }
@@ -406,9 +436,9 @@ class UserManager {
             try? context.save()
         }
         if let email = user.email?.lowercased() {
-            defaults.removeObject(forKey: "securityQuestion_\(email)")
-            defaults.removeObject(forKey: "securityAnswer_\(email)")
-            defaults.removeObject(forKey: "securityAnswerSalt_\(email)")
+            defaults.raw.removeObject(forKey: "securityQuestion_\(email)")
+            defaults.raw.removeObject(forKey: "securityAnswer_\(email)")
+            defaults.raw.removeObject(forKey: "securityAnswerSalt_\(email)")
         }
     }
     
@@ -457,10 +487,11 @@ class UserManager {
         return hashesMatch(derivedKey.base64EncodedString(), hash)
     }
     
-    private func storeDerivedPassword(
+    private static func storeDerivedPassword(
         _ record: (hash: String, salt: Data),
         userId: UUID,
-        preserving secret: SessionSecret
+        preserving secret: SessionSecret,
+        secrets: SessionSecretStore
     ) -> Bool {
         var updated = secret
         updated.passwordHash = record.hash
@@ -490,13 +521,15 @@ class UserManager {
             AnalyticsManager.shared.logPasswordReset(method: "security_question", success: false)
             return .unknownEmail
         }
+        let secrets = secrets
+        let defaults = SendableUserDefaults(raw: defaults)
         let loaded: (userID: UUID, secret: SessionSecret)? = context.performAndWait {
             let request: NSFetchRequest<User> = User.fetchRequest()
             request.predicate = NSPredicate(format: "email == %@", email.lowercased())
             request.fetchLimit = 1
             guard let user = try? context.fetch(request).first, let userId = user.id else { return nil }
-            self.absorbSyncedSecrets(for: user, defaults: self.defaults, in: context)
-            guard let secret = self.secrets.load(userId: userId) else { return nil }
+            Self.absorbSyncedSecrets(for: user, secrets: secrets, defaults: defaults, in: context)
+            guard let secret = secrets.load(userId: userId) else { return nil }
             return (userId, secret)
         }
         guard let loaded else {
@@ -545,12 +578,13 @@ class UserManager {
     ) async {
         let candidate = SessionSecretRules.normalizedAnswer(answer)
         guard let record = await hashPasswordSecureOffMain(candidate) else { return }
+        let secrets = secrets
         context.performAndWait {
-            var upgraded = self.secrets.load(userId: userID) ?? secret
+            var upgraded = secrets.load(userId: userID) ?? secret
             upgraded.securityAnswerHash = record.hash
             upgraded.securityAnswerSalt = record.salt
             upgraded.securityAnswerIterations = SessionSecretRules.iterations
-            _ = self.secrets.save(upgraded, userId: userID)
+            _ = secrets.save(upgraded, userId: userID)
         }
     }
 
@@ -560,6 +594,7 @@ class UserManager {
         in context: NSManagedObjectContext
     ) async -> Bool {
         guard let record = await hashPasswordSecureOffMain(newPassword) else { return false }
+        let secrets = secrets
         return context.performAndWait {
             let fetchRequest: NSFetchRequest<User> = User.fetchRequest()
             fetchRequest.predicate = NSPredicate(format: "email == %@ AND isActive == YES", email.lowercased())
@@ -570,7 +605,7 @@ class UserManager {
                     #endif
                     return false
                 }
-                guard self.writeDerivedPassword(record, to: user) else { return false }
+                guard Self.writeDerivedPassword(record, to: user, secrets: secrets) else { return false }
                 try context.save()
                 return true
             } catch {
@@ -582,10 +617,14 @@ class UserManager {
         }
     }
 
-    private func writeDerivedPassword(_ record: (hash: String, salt: Data), to user: User) -> Bool {
+    private static func writeDerivedPassword(
+        _ record: (hash: String, salt: Data),
+        to user: User,
+        secrets: SessionSecretStore
+    ) -> Bool {
         guard let userId = user.id else { return false }
         let existing = secrets.load(userId: userId) ?? SessionSecret()
-        guard storeDerivedPassword(record, userId: userId, preserving: existing) else { return false }
+        guard storeDerivedPassword(record, userId: userId, preserving: existing, secrets: secrets) else { return false }
         user.passwordHash = nil
         user.passwordSalt = nil
         return true

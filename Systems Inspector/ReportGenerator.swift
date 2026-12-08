@@ -269,6 +269,15 @@ class ReportGenerator {
         return (logoImage, logoRect)
     }
 
+    private func companyPostalLines(for header: ReportHeader) -> PostalAddress.Lines {
+        PostalAddress.lines(
+            street: header.companyAddress,
+            city: header.companyCity,
+            state: header.companyState,
+            zip: header.companyZipCode
+        )
+    }
+
     private func headerBottomY(at yPosition: CGFloat, dateRangeDescription: String?, header: ReportHeader) -> CGFloat {
         let logoHeight = companyLogoLayout(at: yPosition)?.rect.height ?? 0
         let titleAttributes: [NSAttributedString.Key: Any] = [
@@ -284,14 +293,12 @@ class ReportGenerator {
         if !header.companyName.isEmpty {
             rightSideY += 18
         }
-        if !header.companyAddress.isEmpty {
+        let postal = companyPostalLines(for: header)
+        if postal.street != nil {
             rightSideY += 15
-            let city = header.companyCity
-            let state = header.companyState
-            let zipCode = header.companyZipCode
-            if !city.isEmpty || !state.isEmpty || !zipCode.isEmpty {
-                rightSideY += 15
-            }
+        }
+        if postal.cityLine != nil {
+            rightSideY += 15
         }
         if !header.companyPhone.isEmpty {
             rightSideY += 15
@@ -336,14 +343,9 @@ class ReportGenerator {
             .foregroundColor: UIColor.darkGray
         ]
         
-        // Company information from the request header snapshot
         let companyName = header.companyName
-        let companyAddress = header.companyAddress
         let companyPhone = header.companyPhone
-        
-        let city = header.companyCity
-        let state = header.companyState
-        let zipCode = header.companyZipCode
+        let postal = companyPostalLines(for: header)
         
         let rightSideX = Layout.pageWidth - Layout.margin - 150
         var rightSideY = yPosition
@@ -358,36 +360,13 @@ class ReportGenerator {
             rightSideY += 18
         }
         
-        // Format address on two lines
-        if !companyAddress.isEmpty {
-            // First line: Street address
-            companyAddress.draw(at: CGPoint(x: rightSideX, y: rightSideY), withAttributes: dateAttributes)
+        if let street = postal.street {
+            street.draw(at: CGPoint(x: rightSideX, y: rightSideY), withAttributes: dateAttributes)
             rightSideY += 15
-            
-            // Second line: City, State ZIP
-            var cityStateZip = ""
-            if !city.isEmpty || !state.isEmpty || !zipCode.isEmpty {
-                var components: [String] = []
-                
-                if !city.isEmpty {
-                    components.append(city)
-                }
-                
-                if !state.isEmpty && !zipCode.isEmpty {
-                    components.append("\(state) \(zipCode)")
-                } else if !state.isEmpty {
-                    components.append(state)
-                } else if !zipCode.isEmpty {
-                    components.append(zipCode)
-                }
-                
-                cityStateZip = components.joined(separator: ", ")
-            }
-            
-            if !cityStateZip.isEmpty {
-                cityStateZip.draw(at: CGPoint(x: rightSideX, y: rightSideY), withAttributes: dateAttributes)
-                rightSideY += 15
-            }
+        }
+        if let cityLine = postal.cityLine {
+            cityLine.draw(at: CGPoint(x: rightSideX, y: rightSideY), withAttributes: dateAttributes)
+            rightSideY += 15
         }
         
         // Phone number
@@ -802,12 +781,16 @@ class ReportGenerator {
             let inspectionDate = inspection.date ?? Date()
             let inspectorName = inspection.inspectorName ?? "N/A"
             let dateString = DateFormatters.format(inspectionDate, using: DateFormatters.dateTime)
-            let primaryLocation = item.location.isEmpty ? "N/A" : item.location
-            let secondaryLocation = item.bayNumber ?? "N/A"
+            let reading = InspectionItemReading.read(
+                location: item.location,
+                bay: item.bayNumber,
+                issueLabels: Issue.labels(from: item.issues)
+            )
+            let primaryLocation = reading.location
+            let secondaryLocation = reading.bay
             let phrase = item.importance.phrase
             let importance = item.importance.isImmediate ? "▲ \(phrase)" : phrase
-            let issueStrings = Issue.labels(from: item.issues)
-            let issues = issueStrings.isEmpty ? "No issues" : issueStrings.joined(separator: "; ")
+            let issues = reading.csvIssues
             let comments = item.comments ?? ""
             var photoNames: [String] = []
             let itemID = item.id.uuidString
@@ -877,13 +860,17 @@ class ReportGenerator {
             } else {
                 dateText = nil
             }
-            let issueStrings = Issue.labels(from: row.item.issues)
+            let reading = InspectionItemReading.read(
+                location: row.item.location,
+                bay: row.item.bayNumber,
+                issueLabels: Issue.labels(from: row.item.issues)
+            )
             return PDFItemLayoutInput(
                 photoCount: row.item.photos.count,
-                primaryLocation: row.item.location.isEmpty ? "N/A" : row.item.location,
-                secondaryLocation: row.item.bayNumber,
+                primaryLocation: reading.location,
+                secondaryLocation: reading.recordedBay,
                 importance: row.item.importance,
-                issueText: issueStrings.isEmpty ? "No issues" : issueStrings.joined(separator: "\n"),
+                issueText: reading.issueText,
                 comments: row.item.comments ?? "",
                 inspectionDateText: dateText
             )

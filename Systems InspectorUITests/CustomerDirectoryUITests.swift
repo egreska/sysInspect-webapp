@@ -110,12 +110,7 @@ final class CustomerDirectoryUITests: XCTestCase {
             table.swipeUp()
             table.swipeUp()
             
-            // Then: Should load more items (pagination)
-            // Verify loading cell appears
-            let loadingCell = table.cells.containing(NSPredicate(format: "label CONTAINS 'Loading'")).firstMatch
-            
-            // Loading cell may or may not exist depending on data
-            // Just verify table still exists after scrolling
+            // Then: The list is still on screen after scrolling.
             XCTAssertTrue(table.exists)
         }
     }

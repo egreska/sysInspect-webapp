@@ -163,13 +163,7 @@ class MainTabBarController: UITabBarController, UITabBarControllerDelegate, UINa
     
     // MARK: - Setup
     private func setupTabBar() {
-        tabBar.tintColor = AppTheme.primary
         tabBar.unselectedItemTintColor = AppTheme.textSecondary
-
-        let appearance = UITabBarAppearance()
-        appearance.configureWithDefaultBackground()
-        tabBar.standardAppearance = appearance
-        tabBar.scrollEdgeAppearance = appearance
     }
     
     private func setupViewControllers() {
@@ -214,8 +208,7 @@ class MainTabBarController: UITabBarController, UITabBarControllerDelegate, UINa
         let navController = UINavigationController(rootViewController: rootViewController)
         navController.delegate = self
         
-        // Configure navigation bar appearance
-        configureNavigationBar(navController.navigationBar)
+        navController.navigationBar.prefersLargeTitles = true
         
         // Set the tab bar item
         rootViewController.title = title
@@ -228,17 +221,6 @@ class MainTabBarController: UITabBarController, UITabBarControllerDelegate, UINa
         }
         
         return navController
-    }
-    
-    private func configureNavigationBar(_ navigationBar: UINavigationBar) {
-        navigationBar.prefersLargeTitles = true
-
-        let appearance = UINavigationBarAppearance()
-        appearance.configureWithDefaultBackground()
-
-        navigationBar.standardAppearance = appearance
-        navigationBar.scrollEdgeAppearance = appearance
-        navigationBar.compactAppearance = appearance
     }
     
     // MARK: - Public Methods

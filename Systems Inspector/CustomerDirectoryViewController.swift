@@ -137,12 +137,8 @@ class CustomerDirectoryViewController: UIViewController {
             .store(in: &cancellables)
     }
     
-    /// Returns true if the customer should show "Pending sync" badge (created recently while sync failed).
     private func shouldShowPendingSyncBadge(for customer: Customer) -> Bool {
-        let status = CoreDataManager.shared.currentCloudKitSyncStatus
-        guard case .failed = status else { return false }
-        guard let created = customer.createdDate else { return false }
-        return Date().timeIntervalSince(created) <= pendingSyncTimeWindow
+        customer.pendingSync
     }
 
     private func inspectionCount(for customer: Customer) -> Int {
@@ -558,9 +554,6 @@ class LoadingCell: UITableViewCell {
         loadingLabel.text = text
     }
 }
-
-/// Time window for showing "Pending sync" badge (items created within this period while sync failed)
-private let pendingSyncTimeWindow: TimeInterval = 24 * 60 * 60
 
 // MARK: - Custom Cell for Customers
 class CustomerCell: UITableViewCell {

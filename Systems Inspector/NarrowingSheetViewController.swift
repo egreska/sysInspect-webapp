@@ -127,21 +127,16 @@ final class NarrowingSheetViewController: UIViewController {
         customerField.text = filters.first { $0.key == "customer" }?.value
         inspectorField.text = filters.first { $0.key == "inspector" }?.value
         let date = filters.first { $0.key == "date" }?.value
-        switch date {
-        case "7days":
+        switch DateWindow.parse(date ?? "") {
+        case .last7Days:
             dateControl.selectedSegmentIndex = 1
-        case "30days":
+        case .last30Days:
             dateControl.selectedSegmentIndex = 2
-        case let value? where value.hasPrefix("custom:"):
+        case .custom(let start, let end):
             dateControl.selectedSegmentIndex = 3
-            let parts = value.split(separator: ":")
-            if parts.count >= 3,
-               let start = DateFormatters.date(from: String(parts[1]), using: DateFormatters.isoDate),
-               let end = DateFormatters.date(from: String(parts[2]), using: DateFormatters.isoDate) {
-                startPicker.date = start
-                endPicker.date = end
-            }
-        default:
+            startPicker.date = start
+            endPicker.date = end
+        case nil:
             dateControl.selectedSegmentIndex = 0
         }
         dateModeChanged()
@@ -155,9 +150,9 @@ final class NarrowingSheetViewController: UIViewController {
         if !inspector.isEmpty { filters.append(Filter(key: "inspector", value: inspector)) }
         switch dateControl.selectedSegmentIndex {
         case 1:
-            filters.append(Filter(key: "date", value: "7days"))
+            filters.append(Filter(key: "date", value: DateWindow.last7Days.storedValue()))
         case 2:
-            filters.append(Filter(key: "date", value: "30days"))
+            filters.append(Filter(key: "date", value: DateWindow.last30Days.storedValue()))
         case 3:
             let calendar = Calendar.current
             let start = calendar.startOfDay(for: startPicker.date)
@@ -167,9 +162,8 @@ final class NarrowingSheetViewController: UIViewController {
                 dateErrorLabel.isHidden = false
                 return nil
             }
-            let startText = DateFormatters.format(start, using: DateFormatters.isoDate)
-            let endText = DateFormatters.format(end, using: DateFormatters.isoDate)
-            filters.append(Filter(key: "date", value: "custom:\(startText):\(endText)"))
+            let window = DateWindow.custom(start: start, end: end)
+            filters.append(Filter(key: "date", value: window.storedValue(calendar: calendar)))
         default:
             break
         }

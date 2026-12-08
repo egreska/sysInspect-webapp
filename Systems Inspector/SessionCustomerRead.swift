@@ -47,7 +47,7 @@ func fetchSessionCustomers(
         fetchRequest.propertiesToFetch = [
             "id", "name", "site", "contactName",
             "phone", "address", "city", "state",
-            "zipCode", "userId", "createdDate"
+            "zipCode", "userId", "createdDate", "pendingSync"
         ]
         fetchRequest.returnsObjectsAsFaults = true
         let countRequest = NSFetchRequest<Customer>(entityName: "Customer")

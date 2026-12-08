@@ -1041,7 +1041,9 @@ final class SiteRackingViewController: UIViewController, UIImagePickerController
             if let message = acceptance.message {
                 presentAlert(message)
             }
-        case .unreadable, .full:
+        case .unreadable:
+            presentAlert("Could not open that file.")
+        case .full:
             break
         }
     }
@@ -1090,11 +1092,6 @@ final class SiteRackingViewController: UIViewController, UIImagePickerController
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let url = urls.first else { return }
         let accessed = url.startAccessingSecurityScopedResource()
-        let ext = url.pathExtension.lowercased()
-        let type: String
-        if ext == "pdf" { type = "public.pdf" }
-        else if ext == "png" { type = "public.png" }
-        else { type = "public.jpeg" }
         let filename = url.lastPathComponent
         let count = documents.count
         Task { @MainActor [weak self] in
@@ -1103,7 +1100,6 @@ final class SiteRackingViewController: UIViewController, UIImagePickerController
             guard let self, let data else { return }
             let entry = await Customer.siteDocumentEntry(
                 data: data,
-                contentType: type,
                 filename: filename,
                 existingCount: count
             )
@@ -1112,14 +1108,12 @@ final class SiteRackingViewController: UIViewController, UIImagePickerController
     }
 
     private func loadLibraryFile(_ provider: NSItemProvider, type: UTType, filename: String) {
-        let contentType = type == .png ? "public.png" : "public.jpeg"
         provider.loadDataRepresentation(forTypeIdentifier: type.identifier) { [weak self] data, _ in
             guard let data else { return }
             Task { @MainActor in
                 guard let self else { return }
                 let entry = await Customer.siteDocumentEntry(
                     data: data,
-                    contentType: contentType,
                     filename: filename,
                     existingCount: self.documents.count
                 )

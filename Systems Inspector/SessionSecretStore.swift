@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import os
 import Security
 
 enum SessionSecretRules {
@@ -19,7 +20,7 @@ enum SessionSecretMessage {
     static let waiting = "This iPad does not have the password for this account yet. Turn on iCloud Keychain, or open the iPad that set the password."
 }
 
-struct SessionSecret: Codable, Equatable {
+struct SessionSecret: Codable, Equatable, Sendable {
     var passwordHash: String?
     var passwordSalt: Data?
     var passwordIterations: Int?
@@ -37,30 +38,30 @@ struct SessionSecret: Codable, Equatable {
     }
 }
 
-protocol SessionSecretStore: AnyObject {
+protocol SessionSecretStore: AnyObject, Sendable {
     func load(userId: UUID) -> SessionSecret?
     func save(_ secret: SessionSecret, userId: UUID) -> Bool
     func delete(userId: UUID)
 }
 
-final class MemorySessionSecretStore: SessionSecretStore {
-    private var items: [UUID: SessionSecret] = [:]
+final class MemorySessionSecretStore: SessionSecretStore, Sendable {
+    private let items = OSAllocatedUnfairLock<[UUID: SessionSecret]>(initialState: [:])
 
     func load(userId: UUID) -> SessionSecret? {
-        items[userId]
+        items.withLock { $0[userId] }
     }
 
     func save(_ secret: SessionSecret, userId: UUID) -> Bool {
-        items[userId] = secret
+        items.withLock { $0[userId] = secret }
         return true
     }
 
     func delete(userId: UUID) {
-        items[userId] = nil
+        items.withLock { $0[userId] = nil }
     }
 }
 
-final class KeychainSessionSecretStore: SessionSecretStore {
+final class KeychainSessionSecretStore: SessionSecretStore, Sendable {
     static let service = "SystemsInspector.SessionSecret"
 
     func load(userId: UUID) -> SessionSecret? {

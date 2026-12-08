@@ -53,17 +53,16 @@ final class StoredPhotoTests: XCTestCase {
 
     func testPDFSiteDocumentStaysAPDF() {
         let data = Data([0x25, 0x50, 0x44, 0x46])
-        let stored = StoredPhoto.siteDocumentPhoto(data: data, contentType: "public.pdf", filename: "plan.pdf")
+        let stored = StoredPhoto.siteDocumentPhoto(data: data, filename: "notes.txt")
         XCTAssertEqual(stored?.data, data)
         XCTAssertEqual(stored?.contentType, "public.pdf")
-        XCTAssertEqual(stored?.filename, "plan.pdf")
+        XCTAssertEqual(stored?.filename, "notes.txt")
     }
 
     func testPNGSiteDocumentBecomesJPEG() throws {
         let png = solidImage(size: CGSize(width: 80, height: 40)).pngData()
         let stored = StoredPhoto.siteDocumentPhoto(
             data: try XCTUnwrap(png),
-            contentType: "public.png",
             filename: "nameplate.png"
         )
         XCTAssertEqual(stored?.contentType, "public.jpeg")
@@ -85,7 +84,6 @@ final class StoredPhotoTests: XCTestCase {
         let png = try XCTUnwrap(solidImage(size: CGSize(width: 80, height: 40)).pngData())
         let stored = try XCTUnwrap(StoredPhoto.siteDocumentPhoto(
             data: png,
-            contentType: "public.heic",
             filename: "site-photo.jpg"
         ))
         let image = try XCTUnwrap(UIImage(data: png))
@@ -96,7 +94,7 @@ final class StoredPhotoTests: XCTestCase {
     }
 
     func testBytesThatAreNotAnImageOrPDFAreRefused() {
-        XCTAssertNil(StoredPhoto.siteDocumentPhoto(data: Data([0x00, 0x01]), contentType: "public.heic", filename: "x"))
+        XCTAssertNil(StoredPhoto.siteDocumentPhoto(data: Data([0x00, 0x01]), filename: "plan.pdf"))
     }
 
     func testThumbnailStaysWithinThePixelCap() throws {

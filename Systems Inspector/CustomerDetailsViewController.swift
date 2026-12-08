@@ -298,18 +298,13 @@ class CustomerDetailsViewController: UIViewController {
         return text.isEmpty ? nil : text
     }
 
-    /// Street, city, state, and zip on one line. Empty parts are left out.
     private func addressLine() -> String? {
-        let street = trimmed(customer.address) ?? ""
-        let city = trimmed(customer.city) ?? ""
-        let state = trimmed(customer.state) ?? ""
-        let zip = trimmed(customer.zipCode) ?? ""
-        var cityState = [city, state].filter { !$0.isEmpty }.joined(separator: ", ")
-        if !zip.isEmpty {
-            cityState = cityState.isEmpty ? zip : "\(cityState) \(zip)"
-        }
-        let line = [street, cityState].filter { !$0.isEmpty }.joined(separator: ", ")
-        return line.isEmpty ? nil : line
+        PostalAddress.lines(
+            street: customer.address,
+            city: customer.city,
+            state: customer.state,
+            zip: customer.zipCode
+        ).oneLine
     }
 
     private func updateEmptyState() {
@@ -670,14 +665,17 @@ class InspectionDetailsViewController: UIViewController, UITableViewDataSource, 
         let cell = tableView.dequeueReusableCell(withIdentifier: "ItemCell", for: indexPath)
         let item = inspectionItems[indexPath.row]
         
-        let primaryLocation = item.location ?? "N/A"
-        let secondaryLocation = item.bayNumber ?? "N/A"
+        let reading = InspectionItemReading.read(
+            location: item.location,
+            bay: item.bayNumber,
+            issueLabels: Issue.labels(from: item.recordedIssues())
+        )
         
         // Include importance indicator in the title
         let importance = Importance(stored: item.importance)
         let importanceIcon = importance.isImmediate ? "🔺" : "👁"
         
-        var title = "\(importanceIcon) \(primaryLocation) - \(secondaryLocation)"
+        var title = "\(importanceIcon) \(reading.location) - \(reading.bay)"
         if let photoCount = item.storedPhotoCount?.intValue, photoCount > 0 {
             if photoCount > 1 {
                 title += "  (\(photoCount) photos)"
@@ -687,8 +685,7 @@ class InspectionDetailsViewController: UIViewController, UITableViewDataSource, 
         }
         cell.textLabel?.text = title
         
-        let issueStrings = Issue.labels(from: item.recordedIssues())
-        cell.detailTextLabel?.text = issueStrings.isEmpty ? "No issues" : issueStrings.joined(separator: "\n")
+        cell.detailTextLabel?.text = reading.issueText
         cell.detailTextLabel?.numberOfLines = 0
         
         cell.accessoryType = .disclosureIndicator
@@ -835,39 +832,32 @@ class InspectionItemDetailViewController: UIViewController {
         if !didInstallChrome {
             installChrome()
         }
-        let primaryLocation = inspectionItem.location ?? "N/A"
-        let secondaryLocation = inspectionItem.bayNumber ?? "N/A"
-        title = "\(primaryLocation) - \(secondaryLocation)"
+        let reading = InspectionItemReading.read(
+            location: inspectionItem.location,
+            bay: inspectionItem.bayNumber,
+            issueLabels: Issue.labels(from: inspectionItem.recordedIssues())
+        )
+        title = "\(reading.location) - \(reading.bay)"
         detailStack.arrangedSubviews.forEach {
             detailStack.removeArrangedSubview($0)
             $0.removeFromSuperview()
         }
 
         // Add inspection details with updated labels
-        addDetailLabel(to: detailStack, title: "Primary Location (Area/Aisle)", value: inspectionItem.location ?? "N/A")
-        addDetailLabel(to: detailStack, title: "Secondary Location (Bay/Level)", value: inspectionItem.bayNumber ?? "N/A")
+        addDetailLabel(to: detailStack, title: "Primary Location (Area/Aisle)", value: reading.location)
+        addDetailLabel(to: detailStack, title: "Secondary Location (Bay/Level)", value: reading.bay)
         addImportanceRow(to: detailStack, importance: Importance(stored: inspectionItem.importance))
 
         addSectionHeader(to: detailStack, title: "Issues")
             
-        let issueStrings = Issue.labels(from: inspectionItem.recordedIssues())
-        if issueStrings.isEmpty {
-            let noIssuesLabel = UILabel()
-            noIssuesLabel.text = "No issues recorded"
-            noIssuesLabel.font = AppTheme.font(.body)
-            noIssuesLabel.adjustsFontForContentSizeCategory = true
-            noIssuesLabel.textColor = AppTheme.textSecondary
-            detailStack.addArrangedSubview(noIssuesLabel)
-        } else {
-            for issueString in issueStrings {
-                let issueLabel = UILabel()
-                issueLabel.text = issueString
-                issueLabel.font = AppTheme.font(.body)
-                issueLabel.adjustsFontForContentSizeCategory = true
-                issueLabel.textColor = AppTheme.textPrimary
-                issueLabel.numberOfLines = 0
-                detailStack.addArrangedSubview(issueLabel)
-            }
+        for issueString in reading.issueLines {
+            let issueLabel = UILabel()
+            issueLabel.text = issueString
+            issueLabel.font = AppTheme.font(.body)
+            issueLabel.adjustsFontForContentSizeCategory = true
+            issueLabel.textColor = reading.issuesAreEmpty ? AppTheme.textSecondary : AppTheme.textPrimary
+            issueLabel.numberOfLines = 0
+            detailStack.addArrangedSubview(issueLabel)
         }
 
         if let comments = inspectionItem.comments, !comments.isEmpty {

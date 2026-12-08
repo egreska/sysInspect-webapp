@@ -86,11 +86,31 @@ final class ReportSnapshotMapperTests: XCTestCase {
         XCTAssertEqual(snapshot.customer?.id, customer.id?.uuidString)
         XCTAssertEqual(snapshot.customer?.name, "Acme")
         XCTAssertEqual(snapshot.customer?.site, "Warehouse A")
+        XCTAssertEqual(snapshot.customer?.address, "1 Main")
+        XCTAssertEqual(snapshot.customer?.street, "1 Main")
+        XCTAssertNil(snapshot.customer?.cityLine)
         XCTAssertEqual(snapshot.items.count, 1)
         XCTAssertEqual(snapshot.items.first?.sequenceNumber, 3)
         XCTAssertEqual(snapshot.items.first?.location, "Aisle")
         XCTAssertTrue(snapshot.items.first?.issues.contains(damage) == true)
         XCTAssertEqual(snapshot.items.first?.photos.count, 2)
+    }
+
+    func testSnapshotStoresThePostalLines() {
+        let customer = Customer(context: context)
+        customer.id = UUID()
+        customer.name = "Acme"
+        customer.address = "1 Main"
+        customer.city = "Austin"
+        customer.state = "TX"
+        customer.zipCode = "78701"
+        let inspection = Inspection(context: context)
+        inspection.customer = customer
+
+        let snapshot = ReportSnapshotMapper.snapshot(from: inspection, includePhotos: false)
+        XCTAssertEqual(snapshot.customer?.street, "1 Main")
+        XCTAssertEqual(snapshot.customer?.cityLine, "Austin, TX 78701")
+        XCTAssertEqual(snapshot.customer?.address, "1 Main, Austin, TX 78701")
     }
 
     func testIncludePhotosFalseOmitsPhotoBytes() {

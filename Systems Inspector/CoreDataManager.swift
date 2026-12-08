@@ -113,13 +113,18 @@ class CoreDataManager {
     }
 
     /// NSPersistentStoreRemoteChange and other callbacks can run off the main thread; UI observers must receive sync status on the main queue.
-    private func setCloudKitSyncStatus(_ status: CloudKitSyncStatus) {
-        if Thread.isMainThread {
-            cloudKitSyncStatus = status
-        } else {
-            DispatchQueue.main.async { [weak self] in
-                self?.cloudKitSyncStatus = status
+    private func setCloudKitSyncStatus(_ status: CloudKitSyncStatus, clearPending: Bool = false) {
+        let apply = { [weak self] in
+            guard let self else { return }
+            if clearPending {
+                PendingSync.clearMarks(in: self.context)
             }
+            self.cloudKitSyncStatus = status
+        }
+        if Thread.isMainThread {
+            apply()
+        } else {
+            DispatchQueue.main.async(execute: apply)
         }
     }
     
@@ -282,7 +287,7 @@ class CoreDataManager {
                 switch status {
                 case .available:
                     coreDataLog("CloudKit: Account available")
-                    self?.setCloudKitSyncStatus(.succeeded)
+                    self?.setCloudKitSyncStatus(.succeeded, clearPending: true)
                 case .noAccount:
                     coreDataLog("CloudKit: No iCloud account")
                     self?.setCloudKitSyncStatus(.failed(CloudKitError.noAccount))
@@ -329,7 +334,7 @@ class CoreDataManager {
         // (inProgress) with `context.perform` (succeeded): two main-queue blocks can reorder and
         // fire duplicate UI updates during UIImageView/tint traversal (Crashlytics: objc_loadWeak).
         context.perform {
-            self.setCloudKitSyncStatus(.succeeded)
+            self.setCloudKitSyncStatus(.succeeded, clearPending: true)
         }
     }
     
@@ -350,10 +355,12 @@ class CoreDataManager {
         }
         
         do {
+            let wasPaused = cloudKitSyncStatus.isPaused
             setCloudKitSyncStatus(.inProgress)
             try context.save()
             coreDataLog("CoreDataManager: Context saved successfully")
-            setCloudKitSyncStatus(.succeeded)
+            // This save recorded the Customer. It is not the later Synced result that clears the mark.
+            setCloudKitSyncStatus(.succeeded, clearPending: !wasPaused)
             return true
         } catch {
             let nserror = error as NSError
@@ -571,5 +578,10 @@ extension CoreDataManager.CloudKitSyncStatus {
         case .succeeded: return "Synced"
         case .failed: return "Sync paused"
         }
+    }
+
+    var isPaused: Bool {
+        if case .failed = self { return true }
+        return false
     }
 }

@@ -39,14 +39,13 @@ enum StoredPhoto {
         }
     }
 
-    /// Encodes one SiteDocument. A photo is fitted and encoded once. A PDF is the file bytes.
+    /// Encodes one SiteDocument. Bytes that begin with `%PDF` stay a PDF. Any other photo is fitted and stored as JPEG.
     static func siteDocumentPhoto(
         data: Data,
-        contentType: String,
         filename: String
     ) -> (data: Data, contentType: String, filename: String)? {
-        if contentType == "public.pdf" {
-            return (data, contentType, filename)
+        if data.starts(with: Data("%PDF".utf8)) {
+            return (data, "public.pdf", filename)
         }
         guard let image = UIImage(data: data) else { return nil }
         return siteDocumentPhoto(image: image, filename: filename)
@@ -62,11 +61,10 @@ enum StoredPhoto {
 
     static func siteDocumentPhotoOffMain(
         data: Data,
-        contentType: String,
         filename: String
     ) async -> (data: Data, contentType: String, filename: String)? {
         await offMain {
-            siteDocumentPhoto(data: data, contentType: contentType, filename: filename)
+            siteDocumentPhoto(data: data, filename: filename)
         }
     }
 

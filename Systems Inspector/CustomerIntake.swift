@@ -9,13 +9,15 @@ enum CustomerIntake {
     @discardableResult
     static func create(
         form: CustomerFormState,
-        in context: NSManagedObjectContext = CoreDataManager.shared.context
+        in context: NSManagedObjectContext = CoreDataManager.shared.context,
+        syncIsPaused: Bool = CoreDataManager.shared.currentCloudKitSyncStatus.isPaused
     ) -> Customer? {
         guard let userId = UserManager.shared.sessionUserId else { return nil }
         let customer = Customer(context: context)
         customer.id = UUID()
         customer.createdDate = Date()
         customer.userId = userId
+        customer.pendingSync = syncIsPaused
         applyFields(customer, form)
         guard save(context) else { return nil }
         return customer

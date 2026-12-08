@@ -9,7 +9,10 @@ struct ReportCustomerSnapshot: Equatable {
     var id: String
     var name: String
     var site: String?
+    /// The one postal line. Nil when street, city, state, and zip are all empty.
     var address: String?
+    var street: String? = nil
+    var cityLine: String? = nil
 }
 
 struct ReportItemSnapshot: Equatable {

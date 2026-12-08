@@ -95,7 +95,7 @@ struct SessionOpening {
         guard await storeReady(), let context = context() else {
             return .refused(SessionNotice(title: "Account Creation Failed", message: Self.couldNotStartMessage))
         }
-        if UserManager.shared.userExists(email: email, in: context) {
+        if UserManager.userExists(email: email, in: context) {
             return .refused(SessionNotice(title: "Error", message: Self.emailTakenMessage))
         }
         let created = await UserManager.shared.performUserCreationOffMain(

@@ -8,6 +8,10 @@ Field inspections of storage-rack systems: customers, inspections, and the issue
 A single location on an Inspection (bay/position) where conditions are recorded. On an Inspection, items appear in the order they were recorded. Callers ask for photo bytes, not storage slots or file URLs. At most five photos. Those bytes are the JPEG from when the photo entered the form. A leftover file is copied unchanged. Callers ask for recorded Issues as Paths, not Flag maps or Core Data bools.
 _Avoid_: line item, finding, row, location order, bay order, mapper photos, photoDataList, photoURL, packed photo tuples, issueFlagMap, applyIssueFlags
 
+**InspectionItem reading**:
+How an InspectionItem's location, bay, and Issue labels read on the list, the detail, and a Report. A missing, empty, or whitespace-only location or bay reads N/A. An empty Issue list reads No issues.
+_Avoid_: No issues recorded, No issue selected
+
 **Issue**:
 A condition from a fixed hierarchy (parent, optional child, optional grandchild), recorded on an InspectionItem as a Path. Display labels come from those Paths; a leaf is listed only when its parent is recorded, and a Path label may contain the word damage as the condition itself.
 _Avoid_: damage, finding, defect, DamageComponent, Flag map
@@ -25,8 +29,8 @@ The limits on Choices. At most one customer-name fragment, one date window, and 
 _Avoid_: filter, Filter, preset
 
 **Date window**:
-The date limit inside a Narrowing. Last 7 days and last 30 days run from that many days before now through now. A single day, or a custom start and end, covers those calendar dates through the end of the last date.
-_Avoid_: 7days, custom: string
+The date limit inside a Narrowing. Last 7 days and last 30 days run from that many days before now through now. A custom start and end, including a single day whose start and end are the same date, covers those calendar dates through the end of the last date.
+_Avoid_: 7days, custom: string, bare ISO date
 
 **Importance**:
 How urgently an InspectionItem needs attention: Needs immediate attention, or Monitor. Critical means Needs immediate attention; a missing value, Repair, Urgent, or any other word means Monitor.
@@ -44,6 +48,10 @@ _Avoid_: ViewModel, mapper, draft, InspectionFormViewController, InspectionItemE
 The company site an Inspector inspects. A Customer, its Inspections, and their InspectionItems carry a Stamp. Device search shows that Customer's name and site only while this Session exists.
 _Avoid_: account, client, company account
 
+**Postal lines**:
+The street line and the city line from street, city, state, and zip. The city line reads City, ST ZIP and stands when the street is empty. One line joins them as street, City, ST ZIP. No parts is no line.
+_Avoid_: the street alone, site
+
 **Staged delete**:
 The latest confirmed deletion of a Customer that can still be undone, and only while it is staged. It finishes after five seconds, when another Customer is staged, or when the user starts another directory read. A read already in flight does not finish it, and releasing the directory does not finish it. If the save does not hold, that Customer is still there, and staging the next Customer still stands.
 _Avoid_: swipe timer, pending delete slot
@@ -57,8 +65,8 @@ Optional installed-equipment profile on a Customer: Site Information, Load Infor
 _Avoid_: inventory, rack layout, Issue, Inspection snapshot, DamageComponent
 
 **SiteDocument**:
-An optional photo or PDF on a Customer. At most five, each at most 10 MB. A photo is the JPEG from when it was added. A PDF is that file. Callers ask for bytes and filename, not storage slots or file URLs.
-_Avoid_: attachment, blueprint entity, Customer photo, packed document tuples
+An optional photo or PDF on a Customer. At most five, each at most 10 MB. A photo is the JPEG from when it was added. A PDF is file bytes that begin as a PDF. Callers ask for bytes and filename, not storage slots or file URLs.
+_Avoid_: attachment, blueprint entity, Customer photo, packed document tuples, the filename as the type
 
 **Manufacturer**:
 A catalog name owned by this Session user, chosen on Upright Frames, Beams, Cross Bars, Anchors, and Row Spacers. Shared across that user's Customers, not across inspectors. Not the Wire Decks manufacturer list.
@@ -89,8 +97,8 @@ This phone's exchange of Session records with iCloud. It is Not started, Syncing
 _Avoid_: Active, iCloud status, CloudKit status, sync status
 
 **Pending sync**:
-A Customer recorded while Sync is paused, still only on this phone. It is not a state of Sync.
-_Avoid_: failed sync, unsynced, Sync paused
+A Customer recorded while Sync is paused, still only on this phone. A later Synced result ends it for every such Customer on this phone. It is not a state of Sync.
+_Avoid_: failed sync, unsynced, Sync paused, a 24-hour window
 
 **Security Answer**:
 A secret that travels with the Session to the Inspector's other phones and resets its password. It is not an inspection record. The question text is only the prompt. A wrong guess counts toward that phone's Email lock.

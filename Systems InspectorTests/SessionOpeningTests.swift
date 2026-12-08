@@ -122,10 +122,10 @@ final class SessionOpeningTests: XCTestCase {
     func testStartKeepsTheSessionWhenTheClaimMarkFails() async throws {
         let email = freshEmail("claim")
         var marks = 0
-        let (context, opening) = try makeOpening {
+        let (context, opening) = try makeOpening(mark: {
             marks += 1
             return false
-        }
+        })
         let outcome = await opening.start(
             email: email,
             password: password,
