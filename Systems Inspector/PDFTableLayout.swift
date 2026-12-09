@@ -188,7 +188,7 @@ public struct PDFResolvedTableLayout: Equatable {
         return min(max(needed, Self.minRowHeight), Self.maxRowHeight)
     }
 
-    /// Thumb side in points. The report display read uses this number as pixels.
+    /// Thumb side in points. Report photos are decoded at 8× this size.
     public static func photoPixelSize(in bounds: CGRect) -> CGFloat {
         photoThumbSize(innerWidth: max(bounds.width, 16))
     }

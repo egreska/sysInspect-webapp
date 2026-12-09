@@ -655,7 +655,7 @@ class ReportGenerator {
             return
         }
         let rects = PDFResolvedTableLayout.photoRects(count: photos.count, in: bounds)
-        let pixels = PDFResolvedTableLayout.photoPixelSize(in: bounds)
+        let pixels = PDFResolvedTableLayout.photoPixelSize(in: bounds) * 8
         var drew = false
         for (data, slot) in zip(photos, rects) {
             guard let image = StoredPhoto.displayImage(from: data, maxPixelSize: pixels) else {

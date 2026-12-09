@@ -28,7 +28,7 @@ class CustomerDirectoryViewModel {
     /// Fetch initial page of customers
     func fetchCustomers() {
         errorMessage = nil
-        latest.begin()
+        _ = latest.begin()
         currentPage = 0
         hasMoreCustomers = true
         isLoadingMore = false
@@ -110,7 +110,7 @@ class CustomerDirectoryViewModel {
             return
         }
 
-        latest.begin()
+        _ = latest.begin()
         isLoadingMore = false
         hasMoreCustomers = false
         
