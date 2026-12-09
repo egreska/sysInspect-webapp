@@ -407,11 +407,11 @@ final class InspectionItemFormViewController: UIViewController, UIImagePickerCon
         guard let form = validatedForm() else { return false }
         switch mode {
         case .create(let viewModel):
-            InspectionItemIntake.create(into: viewModel.inspectionForNewItem(), form: form)
+            guard let inspection = viewModel.inspectionForNewItem() else { return false }
+            return InspectionItemIntake.create(into: inspection, form: form) != nil
         case .edit(let item):
-            InspectionItemIntake.update(item, form: form)
+            return InspectionItemIntake.update(item, form: form)
         }
-        return true
     }
 
     private func loadStoredPhotosIfNeeded() {

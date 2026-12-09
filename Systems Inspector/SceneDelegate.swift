@@ -13,16 +13,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     private var storeLoadObserver: NSObjectProtocol?
     private var deleteExportObserver: NSObjectProtocol?
-    
-    /// When a customer deep link is received before login, store the customer ID and resolve after login.
-    private var pendingDeepLinkCustomerId: String?
-    
-    /// Consumes and returns the pending customer deep link ID, if any. Call after login when main tab bar is shown.
-    func consumePendingDeepLinkCustomerId() -> String? {
-        let id = pendingDeepLinkCustomerId
-        pendingDeepLinkCustomerId = nil
-        return id
-    }
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = (scene as? UIWindowScene) else {
@@ -95,6 +85,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func sceneDidDisconnect(_ scene: UIScene) {
         removeSceneObservers()
+        AccessCodeCoordinator.shared.clearCustomerToOpen()
     }
 
     private func removeSceneObservers() {
@@ -115,15 +106,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     private func showSessionRoot(in window: UIWindow) {
-        let root: UIViewController
-        if SessionOpening.live.sessionAlreadyOpen() {
-            root = MainTabBarController()
-        } else {
-            root = UINavigationController(rootViewController: AccessCodeCoordinator.shared.makeBypassLoginViewController())
-        }
-        UIView.transition(with: window, duration: 0.25, options: .transitionCrossDissolve) {
-            window.rootViewController = root
-        }
+        AccessCodeCoordinator.shared.showBypassRoot(in: window)
     }
 
     func sceneWillResignActive(_ scene: UIScene) {
@@ -175,15 +158,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private func handleSearchActivity(_ activity: NSUserActivity) {
         guard activity.activityType == CSSearchableItemActionType,
               let identifier = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String,
-              let customerId = CustomerSearchIndex.customerId(from: identifier),
-              UserManager.shared.isUserLoggedIn() else { return }
+              let customerId = CustomerSearchIndex.customerId(from: identifier) else { return }
         openCustomerDetails(with: customerId.uuidString)
     }
 
     private func openCustomerDetails(with customerId: String) {
         // If we're still on login, store for after login
         guard window?.rootViewController is UITabBarController else {
-            pendingDeepLinkCustomerId = customerId
+            AccessCodeCoordinator.shared.noteCustomerToOpen(customerId)
             return
         }
         

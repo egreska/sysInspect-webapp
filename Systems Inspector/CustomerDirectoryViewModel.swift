@@ -20,7 +20,7 @@ class CustomerDirectoryViewModel {
     private var isLoadingMore = false
     @Published var hasMoreCustomers = true
     private var totalCustomerCount = 0
-    private var listGeneration = 0
+    private let latest = LatestCall()
     private var inspectionCounts: [NSManagedObjectID: Int] = [:]
     
     // MARK: - Public Methods
@@ -28,7 +28,7 @@ class CustomerDirectoryViewModel {
     /// Fetch initial page of customers
     func fetchCustomers() {
         errorMessage = nil
-        listGeneration += 1
+        latest.begin()
         currentPage = 0
         hasMoreCustomers = true
         isLoadingMore = false
@@ -58,13 +58,13 @@ class CustomerDirectoryViewModel {
         isLoadingMore = true
         if isFirstPage { isLoading = true }
         let page = currentPage
-        let generation = listGeneration
+        let generation = latest.token
         let viewContext = coreDataManager.context
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
                 let fetched = try await sessionCustomerPage(page, userId: currentUserID, in: viewContext)
-                guard generation == self.listGeneration else { return }
+                guard self.latest.isCurrent(generation) else { return }
                 self.recordInspectionCounts(for: fetched.customers, replacing: page == 0)
                 if page == 0 {
                     self.customers = fetched.customers
@@ -80,7 +80,7 @@ class CustomerDirectoryViewModel {
                 self.isLoadingMore = false
                 self.isLoading = false
             } catch {
-                guard generation == self.listGeneration else { return }
+                guard self.latest.isCurrent(generation) else { return }
                 self.isLoadingMore = false
                 self.isLoading = false
                 self.hasMoreCustomers = false
@@ -110,7 +110,7 @@ class CustomerDirectoryViewModel {
             return
         }
 
-        listGeneration += 1
+        latest.begin()
         isLoadingMore = false
         hasMoreCustomers = false
         

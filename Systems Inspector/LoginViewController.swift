@@ -579,9 +579,7 @@ class LoginViewController: UIViewController {
     private func transitionToMainApp() {
         guard let sceneDelegate = UIApplication.shared.connectedScenes.first?.delegate as? SceneDelegate,
               let window = sceneDelegate.window else { return }
-        let mainTabBarController = MainTabBarController()
-        window.rootViewController = mainTabBarController
-        UIView.transition(with: window, duration: 0.5, options: .transitionCrossDissolve, animations: nil, completion: nil)
+        AccessCodeCoordinator.shared.showMainApp(in: window)
     }
 
     private func showFormError(_ message: String) {

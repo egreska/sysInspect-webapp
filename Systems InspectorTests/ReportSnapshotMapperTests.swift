@@ -64,6 +64,7 @@ final class ReportSnapshotMapperTests: XCTestCase {
         customer.site = "Warehouse A"
         customer.address = "1 Main"
         let inspection = Inspection(context: context)
+        inspection.userId = UserManager.shared.sessionUserId
         inspection.date = Date()
         inspection.inspectorName = "Pat"
         inspection.customer = customer
@@ -118,6 +119,7 @@ final class ReportSnapshotMapperTests: XCTestCase {
         customer.id = UUID()
         customer.name = "Acme"
         let inspection = Inspection(context: context)
+        inspection.userId = UserManager.shared.sessionUserId
         inspection.customer = customer
         _ = InspectionItemIntake.create(
             into: inspection,
@@ -140,6 +142,7 @@ final class ReportSnapshotMapperTests: XCTestCase {
 
     func testItemsFollowRecordedOrderRatherThanLocation() {
         let inspection = Inspection(context: context)
+        inspection.userId = UserManager.shared.sessionUserId
         _ = InspectionItemIntake.create(
             into: inspection,
             form: InspectionItemFormState(location: "Aisle"),

@@ -13,6 +13,7 @@ class CustomerDetailsViewController: UIViewController {
     private var inspections: [Inspection] = []
     private var itemCounts: [NSManagedObjectID: Int] = [:]
     private var isLoadingInspections = false
+    private let latestInspections = LatestCall()
     private static let skeletonRowCount = 4
     private let tableView = UITableView()
     private let headerView = UIView()
@@ -358,6 +359,7 @@ class CustomerDetailsViewController: UIViewController {
     }
     
     private func fetchInspections() {
+        let generation = latestInspections.begin()
         guard let currentUserID = UserManager.shared.sessionUserId else {
             inspections = []
             itemCounts = [:]
@@ -379,6 +381,7 @@ class CustomerDetailsViewController: UIViewController {
             guard let self else { return }
             do {
                 let result = try await sessionInspections(for: customer, userId: currentUserID, in: viewContext)
+                guard self.latestInspections.isCurrent(generation) else { return }
                 self.isLoadingInspections = false
                 self.itemCounts = sessionInspectionItemCounts(for: result, userId: currentUserID, in: viewContext)
                 self.inspections = result
@@ -386,6 +389,7 @@ class CustomerDetailsViewController: UIViewController {
                 self.updateInspectionCountInHeader()
                 self.updateEmptyState()
             } catch {
+                guard self.latestInspections.isCurrent(generation) else { return }
                 self.isLoadingInspections = false
                 self.tableView.reloadData()
                 self.updateInspectionCountInHeader()
@@ -527,6 +531,7 @@ class InspectionDetailsViewController: UIViewController, UITableViewDataSource, 
     private let tableView = UITableView()
     private var inspectionItems: [InspectionItem] = []
     private var isEditingMode = false
+    private let latestItems = LatestCall()
     
     init(inspection: Inspection) {
         self.inspection = inspection
@@ -615,6 +620,7 @@ class InspectionDetailsViewController: UIViewController, UITableViewDataSource, 
     }
 
     private func loadInspectionItems() {
+        let generation = latestItems.begin()
         guard let currentUserID = UserManager.shared.sessionUserId else {
             inspectionItems = []
             DispatchQueue.main.async { self.tableView.reloadData() }
@@ -626,9 +632,11 @@ class InspectionDetailsViewController: UIViewController, UITableViewDataSource, 
             guard let self else { return }
             do {
                 let result = try await sessionInspectionItems(for: inspection, userId: currentUserID, in: viewContext)
+                guard self.latestItems.isCurrent(generation) else { return }
                 self.inspectionItems = RecordedOrder.sorted(result) { $0.sequenceNumber }
                 self.tableView.reloadData()
             } catch {
+                guard self.latestItems.isCurrent(generation) else { return }
                 self.tableView.reloadData()
             }
         }

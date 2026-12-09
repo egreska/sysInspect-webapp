@@ -12,35 +12,50 @@ enum InspectionItemIntake {
         into inspection: Inspection,
         form: InspectionItemFormState,
         sequenceNumber: Int32? = nil
-    ) -> InspectionItem {
+    ) -> InspectionItem? {
+        guard let userId = UserManager.shared.sessionUserId, inspection.userId != nil else { return nil }
         let context = inspection.managedObjectContext ?? CoreDataManager.shared.context
         let item = InspectionItem(context: context)
         item.id = UUID()
+        item.userId = userId
         if let sequenceNumber {
             item.sequenceNumber = sequenceNumber
         } else {
             let existing = (inspection.items?.allObjects as? [InspectionItem]) ?? []
             item.sequenceNumber = (existing.map(\.sequenceNumber).max() ?? 0) + 1
         }
-        if let userId = UserManager.shared.sessionUserId {
-            item.userId = userId
-        }
         applyFields(item, form)
         item.replaceIssues(form.issues)
         applyPhotos(item, form)
         inspection.addToItems(item)
-        CoreDataManager.shared.saveContext()
+        guard save(context) else { return nil }
         return item
     }
 
-    static func update(_ item: InspectionItem, form: InspectionItemFormState) {
+    @discardableResult
+    static func update(_ item: InspectionItem, form: InspectionItemFormState) -> Bool {
         applyFields(item, form)
         item.replaceIssues(form.issues)
         if item.userId == nil, let userId = UserManager.shared.sessionUserId {
             item.userId = userId
         }
         applyPhotos(item, form)
-        CoreDataManager.shared.saveContext()
+        let context = item.managedObjectContext ?? CoreDataManager.shared.context
+        return save(context)
+    }
+
+    private static func save(_ context: NSManagedObjectContext) -> Bool {
+        if context === CoreDataManager.shared.context {
+            return CoreDataManager.shared.saveContext()
+        }
+        guard context.hasChanges else { return true }
+        do {
+            try context.save()
+            return true
+        } catch {
+            context.rollback()
+            return false
+        }
     }
 
     static func formState(from item: InspectionItem, includingPhotos: Bool = true) -> InspectionItemFormState {

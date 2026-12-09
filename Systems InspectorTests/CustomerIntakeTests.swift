@@ -151,4 +151,18 @@ final class CustomerIntakeTests: XCTestCase {
         XCTAssertEqual(customer!.documentFiles()[0].data, Data([0x25, 0x50, 0x44, 0x46]))
         XCTAssertEqual(customer!.documentFiles()[0].id, docId)
     }
+
+    func testFailedUpdateDoesNotAnnounce() throws {
+        UserManager.shared.startSession(userId: UUID())
+        let customer = try XCTUnwrap(CustomerIntake.create(form: CustomerFormState(name: "Acme"), in: context))
+        let other = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
+        other.persistentStoreCoordinator = container.persistentStoreCoordinator
+        let remote = try XCTUnwrap(other.existingObject(with: customer.objectID) as? Customer)
+        remote.name = "Other"
+        try other.save()
+        let posted = expectation(forNotification: .coreDataSaveDidFail, object: nil)
+        posted.isInverted = true
+        XCTAssertFalse(CustomerIntake.update(customer, form: CustomerFormState(name: "Stale")))
+        wait(for: [posted], timeout: 0.05)
+    }
 }

@@ -71,7 +71,7 @@ enum CustomerIntake {
 
     private static func save(_ context: NSManagedObjectContext) -> Bool {
         if context === CoreDataManager.shared.context {
-            return CoreDataManager.shared.saveContext()
+            return CoreDataManager.shared.saveContext(announceFailure: false)
         }
         guard context.hasChanges else { return true }
         do {

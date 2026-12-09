@@ -22,16 +22,6 @@ class InspectionFormViewModel: NSObject {
         self.customer = existingInspection.customer
         self.isResumingInspection = true
         super.init()
-
-        if existingInspection.id == nil {
-            existingInspection.id = UUID()
-        }
-        if existingInspection.date == nil {
-            existingInspection.date = Date()
-        }
-        if existingInspection.userId == nil, let currentUserID = UserManager.shared.sessionUserId {
-            existingInspection.userId = currentUserID
-        }
     }
 
     init(customer: Customer? = nil) {
@@ -40,7 +30,7 @@ class InspectionFormViewModel: NSObject {
         super.init()
     }
 
-    func inspectionForNewItem() -> Inspection {
+    func inspectionForNewItem() -> Inspection? {
         existingOrCreatedInspection()
     }
 
@@ -76,25 +66,20 @@ class InspectionFormViewModel: NSObject {
         _inspection?.date ?? Date()
     }
 
-    private func existingOrCreatedInspection() -> Inspection {
+    private func existingOrCreatedInspection() -> Inspection? {
         if let existingInspection = _inspection {
             return existingInspection
         }
+
+        guard let currentUserID = UserManager.shared.sessionUserId else { return nil }
 
         let context = customer?.managedObjectContext ?? coreDataManager.context
         let newInspection = Inspection(context: context)
         newInspection.id = UUID()
         newInspection.date = Date()
         newInspection.inspectorName = ReportNames.shared.inspectorNameToStamp()
+        newInspection.userId = currentUserID
         newInspection.customer = customer
-
-        if let currentUserID = UserManager.shared.sessionUserId {
-            newInspection.userId = currentUserID
-        } else {
-            #if DEBUG
-            print("WARNING: Creating new inspection without a currentUserID. Ensure user is logged in before creating inspections.")
-            #endif
-        }
 
         if let customer = customer {
             customer.addToInspections(newInspection)

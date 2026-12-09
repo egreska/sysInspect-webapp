@@ -148,9 +148,12 @@ class MainTabBarController: UITabBarController, UITabBarControllerDelegate, UINa
         }
     }
     
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
     private func openPendingDeepLinkIfNeeded() {
-        guard let sceneDelegate = view.window?.windowScene?.delegate as? SceneDelegate,
-              let customerId = sceneDelegate.consumePendingDeepLinkCustomerId() else {
+        guard let customerId = AccessCodeCoordinator.shared.consumeCustomerToOpen() else {
             return
         }
         let context = CoreDataManager.shared.context

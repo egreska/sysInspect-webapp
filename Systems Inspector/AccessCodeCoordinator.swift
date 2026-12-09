@@ -12,6 +12,7 @@ final class AccessCodeCoordinator {
     private var checking = false
     private var pendingRecheck = false
     private var windowForRecheck: UIWindow?
+    private var customerToOpen: String?
 
     func showInitial(in window: UIWindow) async {
         windowForRecheck = window
@@ -64,7 +65,33 @@ final class AccessCodeCoordinator {
         apply(ClaimCheck.shared.routeForLogout(), in: window, animated: true)
     }
 
-    func makeBypassLoginViewController() -> LoginViewController {
+    func showMainApp(in window: UIWindow) {
+        apply(.mainApp, in: window, animated: true)
+    }
+
+    func showBypassRoot(in window: UIWindow) {
+        if SessionOpening.live.sessionAlreadyOpen() {
+            showMainApp(in: window)
+        } else {
+            show(UINavigationController(rootViewController: makeBypassLoginViewController()), in: window, animated: true)
+        }
+    }
+
+    func noteCustomerToOpen(_ id: String) {
+        customerToOpen = id
+    }
+
+    func consumeCustomerToOpen() -> String? {
+        let id = customerToOpen
+        customerToOpen = nil
+        return id
+    }
+
+    func clearCustomerToOpen() {
+        customerToOpen = nil
+    }
+
+    private func makeBypassLoginViewController() -> LoginViewController {
         let controller = LoginViewController()
         controller.canCreateAccount = true
         return controller

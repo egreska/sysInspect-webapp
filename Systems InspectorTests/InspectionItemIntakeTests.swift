@@ -18,6 +18,7 @@ final class InspectionItemIntakeTests: XCTestCase {
         super.setUp()
         sessionDefaults = SessionTestDefaults()
         sessionDefaults.install()
+        UserManager.shared.startSession(userId: UUID())
         guard let model = NSManagedObjectModel.mergedModel(from: [Bundle(for: CoreDataManager.self)]) else {
             XCTFail("Missing Core Data model")
             return
@@ -43,9 +44,21 @@ final class InspectionItemIntakeTests: XCTestCase {
         super.tearDown()
     }
 
+    private func savedItem(
+        into inspection: Inspection,
+        form: InspectionItemFormState,
+        sequenceNumber: Int32? = nil
+    ) -> InspectionItem {
+        guard let item = InspectionItemIntake.create(into: inspection, form: form, sequenceNumber: sequenceNumber) else {
+            fatalError("Expected the save to hold")
+        }
+        return item
+    }
+
     private func makeInspection() -> Inspection {
         let inspection = Inspection(context: context)
         inspection.id = UUID()
+        inspection.userId = UserManager.shared.sessionUserId
         return inspection
     }
 
@@ -76,7 +89,7 @@ final class InspectionItemIntakeTests: XCTestCase {
             photos: entered([pixelImage()]),
             photosChanged: true
         )
-        let item = InspectionItemIntake.create(into: inspection, form: form, sequenceNumber: 7)
+        let item = savedItem(into: inspection, form: form, sequenceNumber: 7)
         XCTAssertEqual(item.sequenceNumber, 7)
         XCTAssertEqual(item.location, "Aisle 1")
         XCTAssertEqual(item.bayNumber, "B2")
@@ -98,7 +111,7 @@ final class InspectionItemIntakeTests: XCTestCase {
         let inspection = makeInspection()
         let upright = Issue.Path(segments: ["Upright"])
         let beam = Issue.Path(segments: ["Beam"])
-        let created = InspectionItemIntake.create(
+        let created = savedItem(
             into: inspection,
             form: InspectionItemFormState(
                 location: "A",
@@ -126,7 +139,7 @@ final class InspectionItemIntakeTests: XCTestCase {
         XCTAssertTrue(selected.contains(Issue.Path(segments: ["Beam"])))
         XCTAssertTrue(selected.contains(beamFront))
         let inspection = makeInspection()
-        let roundTrip = InspectionItemIntake.create(
+        let roundTrip = savedItem(
             into: inspection,
             form: InspectionItemFormState(
                 location: "C",
@@ -139,7 +152,7 @@ final class InspectionItemIntakeTests: XCTestCase {
 
     func testRemoveClearsPhoto() {
         let inspection = makeInspection()
-        let item = InspectionItemIntake.create(
+        let item = savedItem(
             into: inspection,
             form: InspectionItemFormState(
                 location: "D",
@@ -164,7 +177,7 @@ final class InspectionItemIntakeTests: XCTestCase {
     func testSetFillsFiveSlotsAndDropsExtras() {
         let inspection = makeInspection()
         let images = (0..<6).map { _ in pixelImage() }
-        let item = InspectionItemIntake.create(
+        let item = savedItem(
             into: inspection,
             form: InspectionItemFormState(
                 location: "E",
@@ -214,7 +227,7 @@ final class InspectionItemIntakeTests: XCTestCase {
 
     func testRemovingMiddlePhotoCompactsSlots() {
         let inspection = makeInspection()
-        let item = InspectionItemIntake.create(
+        let item = savedItem(
             into: inspection,
             form: InspectionItemFormState(
                 location: "F",
@@ -238,7 +251,7 @@ final class InspectionItemIntakeTests: XCTestCase {
 
     func testUnchangedDoesNotClearExistingPhotos() {
         let inspection = makeInspection()
-        let item = InspectionItemIntake.create(
+        let item = savedItem(
             into: inspection,
             form: InspectionItemFormState(
                 location: "G",
@@ -259,7 +272,7 @@ final class InspectionItemIntakeTests: XCTestCase {
 
     func testCreateIgnoresPhotosWhenNotChanged() {
         let inspection = makeInspection()
-        let item = InspectionItemIntake.create(
+        let item = savedItem(
             into: inspection,
             form: InspectionItemFormState(
                 location: "H",
@@ -293,7 +306,7 @@ final class InspectionItemIntakeTests: XCTestCase {
             ctx.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
         }
         UserManager.shared.startSession(userId: UUID())
-        let item = InspectionItemIntake.create(
+        let item = savedItem(
             into: inspection,
             form: InspectionItemFormState(
                 location: "Aisle",
@@ -320,7 +333,7 @@ final class InspectionItemIntakeTests: XCTestCase {
 
     func testHydrateCanSkipPhotoDecode() {
         let inspection = makeInspection()
-        let item = InspectionItemIntake.create(
+        let item = savedItem(
             into: inspection,
             form: InspectionItemFormState(
                 location: "Aisle",
@@ -343,7 +356,7 @@ final class InspectionItemIntakeTests: XCTestCase {
 
     func testUpdateWritesTheFormJPEG() throws {
         let inspection = makeInspection()
-        let item = InspectionItemIntake.create(
+        let item = savedItem(
             into: inspection,
             form: InspectionItemFormState(location: "A", photosChanged: false),
             sequenceNumber: 1
@@ -391,15 +404,74 @@ final class InspectionItemIntakeTests: XCTestCase {
 
     func testCreateAssignsNextSequenceWhenOmitted() {
         let inspection = makeInspection()
-        let first = InspectionItemIntake.create(
+        let first = savedItem(
             into: inspection,
             form: InspectionItemFormState(location: "A")
         )
-        let second = InspectionItemIntake.create(
+        let second = savedItem(
             into: inspection,
             form: InspectionItemFormState(location: "B")
         )
         XCTAssertEqual(first.sequenceNumber, 1)
         XCTAssertEqual(second.sequenceNumber, 2)
+    }
+
+    func testCreateReturnsNilWhenTheSaveDoesNotHold() throws {
+        let inspection = makeInspection()
+        try context.save()
+        let other = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
+        other.persistentStoreCoordinator = container.persistentStoreCoordinator
+        let remote = try XCTUnwrap(other.existingObject(with: inspection.objectID) as? Inspection)
+        remote.inspectorName = "Other"
+        try other.save()
+        inspection.inspectorName = "Stale"
+        let item = InspectionItemIntake.create(
+            into: inspection,
+            form: InspectionItemFormState(location: "A"),
+            sequenceNumber: 1
+        )
+        XCTAssertNil(item)
+        XCTAssertEqual(inspection.items?.count, 0)
+    }
+
+    func testUpdateReturnsFalseWhenTheSaveDoesNotHold() throws {
+        let inspection = makeInspection()
+        let item = savedItem(
+            into: inspection,
+            form: InspectionItemFormState(location: "A"),
+            sequenceNumber: 1
+        )
+        let other = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
+        other.persistentStoreCoordinator = container.persistentStoreCoordinator
+        let remote = try XCTUnwrap(other.existingObject(with: item.objectID) as? InspectionItem)
+        remote.location = "Other"
+        try other.save()
+        XCTAssertFalse(InspectionItemIntake.update(item, form: InspectionItemFormState(location: "From form")))
+        XCTAssertEqual(item.location, "A")
+    }
+
+    func testCreateInsertsNothingWithoutASession() {
+        UserManager.shared.clearSession()
+        let inspection = makeInspection()
+        inspection.userId = UUID()
+        let item = InspectionItemIntake.create(
+            into: inspection,
+            form: InspectionItemFormState(location: "A"),
+            sequenceNumber: 1
+        )
+        XCTAssertNil(item)
+        XCTAssertEqual(inspection.items?.count ?? 0, 0)
+    }
+
+    func testCreateInsertsNothingOntoAnInspectionWithNoStamp() {
+        let inspection = Inspection(context: context)
+        inspection.id = UUID()
+        let item = InspectionItemIntake.create(
+            into: inspection,
+            form: InspectionItemFormState(location: "A"),
+            sequenceNumber: 1
+        )
+        XCTAssertNil(item)
+        XCTAssertEqual(inspection.items?.count ?? 0, 0)
     }
 }

@@ -312,9 +312,9 @@
     "semantic_hash": "91aa28e7219e63f8bdd6b2856a5ec2d5"
   },
   "Systems InspectorTests/InspectionItemIntakeTests.swift": {
-    "mtime": 1796410583.4655795,
-    "seen": 1796410798.593156,
-    "ast_hash": "d5041891a261a0a326950ead40ec6c46",
+    "mtime": 1796816697.6656861,
+    "seen": 1796816795.605877,
+    "ast_hash": "046d253c56b1ce51c57e2bd81f099126",
     "semantic_hash": ""
   },
   "Systems InspectorTests/ReportExportTests.swift": {
@@ -402,9 +402,9 @@
     "semantic_hash": "6e59e451aa054dad554a6a12e00baee6"
   },
   "Systems InspectorTests/InspectionFormViewModelTests.swift": {
-    "mtime": 1788131119.2645893,
-    "seen": 1789702315.400181,
-    "ast_hash": "a666e62c01949face4ade62213b4e31d",
+    "mtime": 1796816689.524917,
+    "seen": 1796816795.605876,
+    "ast_hash": "01c3cce39077807c07919d38a9a52028",
     "semantic_hash": ""
   },
   "Systems InspectorTests/InspectionItemFormStateTests.swift": {
@@ -414,9 +414,9 @@
     "semantic_hash": ""
   },
   "Systems InspectorTests/ReportSnapshotMapperTests.swift": {
-    "mtime": 1796669690.109935,
-    "seen": 1796670037.237032,
-    "ast_hash": "2d3ad7257eb07230675a25f0bc2e4387",
+    "mtime": 1796816691.4819722,
+    "seen": 1796816795.605885,
+    "ast_hash": "0c989a52c86c20dac0e5cca6b6a4e851",
     "semantic_hash": ""
   },
   "docs/adr/0002-stored-method-zip-in-report.md": {
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "Systems InspectorTests/CustomerIntakeTests.swift": {
-    "mtime": 1796671655.9363072,
-    "seen": 1796671853.687718,
-    "ast_hash": "8b8000a109e85ab8f5db5a511d2ae256",
+    "mtime": 1796783197.7542922,
+    "seen": 1796783267.096029,
+    "ast_hash": "4f982c9b7c200a3c83a36ba0fd42b422",
     "semantic_hash": ""
   },
   "Systems InspectorTests/CustomerSiteDocumentTests.swift": {
@@ -684,9 +684,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/CoreDataManager.swift": {
-    "mtime": 1796671639.2737136,
-    "seen": 1796671853.687681,
-    "ast_hash": "876b6108d45f4fdbe51ea3cb76b7457c",
+    "mtime": 1796782931.613089,
+    "seen": 1796783267.0959842,
+    "ast_hash": "b65a76197444b0bd2f98beab82006f09",
     "semantic_hash": ""
   },
   "Systems Inspector/Customer+SiteDocuments.swift": {
@@ -696,9 +696,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/CustomerDetailsViewController.swift": {
-    "mtime": 1796669666.09535,
-    "seen": 1796670037.236984,
-    "ast_hash": "587149414e50516554e6d23bbf43bb6c",
+    "mtime": 1796817109.2421317,
+    "seen": 1796817185.806766,
+    "ast_hash": "98ff06b48d9a449e5e9d84af3e6eb58d",
     "semantic_hash": ""
   },
   "Systems Inspector/CustomerDirectoryViewController.swift": {
@@ -708,9 +708,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/CustomerDirectoryViewModel.swift": {
-    "mtime": 1794549040.2515373,
-    "seen": 1794549144.731818,
-    "ast_hash": "689cd2ec6c28a4b3d224d35e68b870ec",
+    "mtime": 1796817102.9154673,
+    "seen": 1796817185.806767,
+    "ast_hash": "13f6cbcdec6bcfdbbb341cc01dca25ae",
     "semantic_hash": ""
   },
   "Systems Inspector/CustomerFormState.swift": {
@@ -726,9 +726,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/CustomerIntake.swift": {
-    "mtime": 1796671635.4457076,
-    "seen": 1796671853.687685,
-    "ast_hash": "44bbeb865fe6a55202be0b4a13d81078",
+    "mtime": 1796782932.1116993,
+    "seen": 1796783267.095989,
+    "ast_hash": "5900f0f3ae7e35d87b2ea53ddefcd163",
     "semantic_hash": ""
   },
   "Systems Inspector/DateFormatters.swift": {
@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/InspectionFormViewModel.swift": {
-    "mtime": 1794514349.6753237,
-    "seen": 1794514366.5306098,
-    "ast_hash": "aa5912e088a5da97ed6b2289817df162",
+    "mtime": 1796816684.3035102,
+    "seen": 1796816795.605846,
+    "ast_hash": "c78a8b39ff4e72fccff25f7852c6abed",
     "semantic_hash": ""
   },
   "Systems Inspector/InspectionItem+Issues.swift": {
@@ -810,15 +810,15 @@
     "semantic_hash": ""
   },
   "Systems Inspector/InspectionItemFormViewController.swift": {
-    "mtime": 1796643373.4053462,
-    "seen": 1796643396.94977,
-    "ast_hash": "4702a33b95b9983ddaef9618c66d81dd",
+    "mtime": 1796816684.9187245,
+    "seen": 1796816795.605848,
+    "ast_hash": "1802e8fb00884888185b0c217d029f41",
     "semantic_hash": ""
   },
   "Systems Inspector/InspectionItemIntake.swift": {
-    "mtime": 1796410519.0437953,
-    "seen": 1796410798.593132,
-    "ast_hash": "39a5a59fd799d8a484e1e22f4c63b84e",
+    "mtime": 1796816681.450207,
+    "seen": 1796816795.605848,
+    "ast_hash": "510d91b3f86b79a289ff0f870ef59f09",
     "semantic_hash": ""
   },
   "Systems Inspector/InspectionPhotoStripView.swift": {
@@ -840,15 +840,15 @@
     "semantic_hash": ""
   },
   "Systems Inspector/LoginViewController.swift": {
-    "mtime": 1796644267.0636625,
-    "seen": 1796644408.690093,
-    "ast_hash": "23ad2114a4ac96b1189cb925a46be8b1",
+    "mtime": 1796781106.678685,
+    "seen": 1796781354.1594071,
+    "ast_hash": "247b96fe884ee0ec9b56f962eef9866e",
     "semantic_hash": ""
   },
   "Systems Inspector/MainTabBarController.swift": {
-    "mtime": 1796672071.5359433,
-    "seen": 1796672076.923907,
-    "ast_hash": "84beafcfcc6f37fe43f2171d2c2bc42d",
+    "mtime": 1796781107.677672,
+    "seen": 1796781354.1594071,
+    "ast_hash": "543da97921205951e3c7812a0fe2eaec",
     "semantic_hash": ""
   },
   "Systems Inspector/PDFTableLayout.swift": {
@@ -924,9 +924,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/SceneDelegate.swift": {
-    "mtime": 1796416204.6793292,
-    "seen": 1796416295.296649,
-    "ast_hash": "de7de7ae384c0cc3074256a6d06aa3e8",
+    "mtime": 1796781106.1180942,
+    "seen": 1796781354.159416,
+    "ast_hash": "4e90691d49f9d74cf4ccc084c1078973",
     "semantic_hash": ""
   },
   "Systems Inspector/SettingsViewController.swift": {
@@ -1116,9 +1116,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/AccessCodeCoordinator.swift": {
-    "mtime": 1793324461.3631494,
-    "seen": 1793324628.900139,
-    "ast_hash": "48e588dce457015af251900e21b673e5",
+    "mtime": 1796781102.4283562,
+    "seen": 1796781354.15938,
+    "ast_hash": "4390927054a96e9c8eb2ce23a10e1c74",
     "semantic_hash": ""
   },
   "Systems Inspector/AccessCodeGate.swift": {
@@ -1527,6 +1527,30 @@
     "mtime": 1796671650.0743408,
     "seen": 1796671853.6877272,
     "ast_hash": "5880223be96f2789f0f396e6896eb837",
+    "semantic_hash": ""
+  },
+  "Systems InspectorTests/AccessCodeCoordinatorTests.swift": {
+    "mtime": 1796781112.670446,
+    "seen": 1796781354.159425,
+    "ast_hash": "5beb21ba8d024088f56e53b5ad959e7a",
+    "semantic_hash": ""
+  },
+  "GLOSSARY.md": {
+    "mtime": 1796816685.6322832,
+    "seen": 1796816795.605925,
+    "ast_hash": "32459307c90be76946a87a11d65bcfda",
+    "semantic_hash": ""
+  },
+  "Systems Inspector/LatestCall.swift": {
+    "mtime": 1796817099.4179208,
+    "seen": 1796817185.806782,
+    "ast_hash": "c01bac6850979a0d436fd1da042e60b2",
+    "semantic_hash": ""
+  },
+  "Systems InspectorTests/LatestCallTests.swift": {
+    "mtime": 1796817114.5690556,
+    "seen": 1796817185.8068101,
+    "ast_hash": "01b234bfcde4fc17f0d09fe499c3759e",
     "semantic_hash": ""
   }
 }

@@ -1,29 +1,29 @@
-# Graph Report - Systems Inspector  (2026-12-08)
+# Graph Report - Systems Inspector  (2026-12-09)
 
 ## Corpus Check
-- 248 files · ~306,133 words
+- 252 files · ~306,926 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 36 file(s) not represented in the graph (top: (none) 16, .mdc 5, .example 3)
 
 ## Summary
-- 3557 nodes · 7671 edges · 378 communities (144 shown, 234 thin omitted)
-- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 731 edges (avg confidence: 0.84)
+- 3599 nodes · 7779 edges · 392 communities (152 shown, 240 thin omitted)
+- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 748 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c3d1e1e0`
+- Built from commit: `608d6d9a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- InspectionItemFormState
-- AccessCodeGate.swift
-- Customer
+- SiteRacking
+- AccessRoute
+- SessionCustomerRead.swift
 - String
 - CustomerFormViewController
 - .names
 - InspectionItemDetailViewController
-- SessionSecret
+- KeychainSessionSecretStore
 - .resolve
 - SessionOpeningTests
 - InspectorSettingsFormViewController
@@ -32,14 +32,14 @@
 - InspectionItemFormViewController
 - MainTabBarController
 - SortCriteria
-- .loginTapped
+- Customer
 - firclsdataparsing
 - CloudKitAccessCodeClient
 - CodingKeys
 - .refreshPhotoStrip
 - AccountCreationViewController
 - EmailReportActivity
-- UserManager
+- Data
 - SessionOpening
 - CoreDataManager
 - CustomerDirectoryViewController
@@ -47,26 +47,26 @@
 - App Store release — Pallet Rack Safety
 - Path
 - SkeletonView
-- Data
-- AccountLockoutManager
 - InspectionItemIntakeTests
-- SessionTestDefaults
+- AccountLockoutManager
+- InspectionItemFormState
+- .startSession
 - AccessCodeGateTests
-- .siteDocumentPhoto
+- StoredPhotoTests
 - IssueSelectionViewController
-- SiteRacking
+- Row
 - cct_nanopb
 - CatalogTests
-- UIKit
-- .predicate
-- ForgotPasswordViewController
+- SiteRackingViewController.swift
+- Filter
+- .items
 - Pallet Racking
-- AccessRoute
+- AccessCodeViewController
 - Foundation
 - Selective Pallet Racking
 - SiteRackingTests
-- StoredPhotoTests
-- customerCodec.ts
+- SessionCustomerFetchTests
+- .create
 - ptrauth
 - UserManagerPasswordTests
 - CoreDataManager.swift
@@ -76,18 +76,18 @@
 - metrickit
 - AppDelegate
 - ReportExportTests
-- AnalyticsManager
+- ReportNames
 - NarrowingSheetViewController
 - firclsallocate
 - Eastern Lift Truck Co. Company Logo
 - ReportViewController
 - SettingsViewController
 - .data
-- ReportItemSnapshot
-- .apply
+- ReportInspectionSnapshot
+- AccessCodeCoordinator
 - PasswordRecoveryManager
 - pdfGenerator.ts
-- SecretScreenCover
+- XCTestCase
 - compliance
 - compliance_nanopb
 - corefoundation
@@ -103,8 +103,8 @@
 - dlfcn
 - fblpromise_all
 - external_prequest_context
-- CustomerDirectoryUITests
-- .renderInspectionItemWithInlinePhoto
+- DeleteAccountTests
+- .loginTapped
 - cdefs
 - client_metrics_nanopb
 - 🚀 Deployment Steps
@@ -133,7 +133,7 @@
 - fblpromise_validate
 - package.json
 - firclsasyncoperation
-- .run
+- .saveTapped
 - fblpromise_wrap
 - firbundleutil
 - firclsanalyticsmanager
@@ -146,7 +146,7 @@
 - unistd
 - firclsconstants
 - firclsfabnetworkclient
-- .fetchInspections
+- .setupUI
 - .read
 - .lines
 - firclscontext
@@ -155,7 +155,7 @@
 - firclscrashedmarkerfile
 - firclsexception
 - IssueTests
-- Filter
+- customerCodec.ts
 - firclsexistingreportmanager
 - gdtcctuploader
 - firclsfabhost
@@ -203,7 +203,7 @@
 - firebaseauth_swift
 - Task Master Development Workflow
 - firebasecrashlytics_swift
-- SiteDocumentFile
+- CustomerSiteDocumentTests
 - firebasecrashlyticsswift
 - firebasedatabase
 - firebasedynamiclinks
@@ -226,7 +226,7 @@
 - firinstallationsitem_registerinstallationapi
 - firinstallationslogger
 - firlibrary
-- ReportOrderTests
+- LatestCall
 - firlogger
 - commonhmac
 - crashlytics_nanopb
@@ -241,10 +241,10 @@
 - gdtcorevent_gdtmetricssupport
 - gdtcorflatfilestorage
 - gdtcorlifecycle
-- .init
+- .run
 - gdtcormetrics_gdtcctsupport
-- .update
-- PasswordResetOutcome
+- .renderInspectionItemWithInlinePhoto
+- ReportPDFLayoutOptionsViewController
 - cttelephonynetworkinfo
 - gdtcormetricscontroller
 - firclscodemapping
@@ -263,7 +263,7 @@
 - firconfiguration
 - gulnsdata_zlib
 - gulreachabilitychecker_internal
-- .tableView
+- .viewDidLoad
 - gulscenedelegateswizzler
 - exception
 - ReportProgressOverlay
@@ -308,7 +308,7 @@
 - Systems Inspector — Web
 - targetconditionals
 - thread_status
-- .success
+- Bool
 - type_traits
 - typeinfo
 - cxxabi
@@ -324,9 +324,9 @@
 - Web InspectionItem carries Issue Paths, not Flag bools
 - SessionLogin
 - FilterPreset
-- XCTest
-- XCTestCase
-- .init
+- UIKit
+- FilterChipView
+- .sorted
 - UIViewController
 - Customer SiteRacking and SiteDocuments
 - .tableView
@@ -348,17 +348,21 @@
 - 0031-the-photo-tally-is-a-stored-count.md
 - 0022-session-starts-before-the-claim-says-so.md
 - 0017-delete-account-keeps-the-claim.md
-- ClaimCloudFake
-- 🔒 Security Best Practices
-- CustomerFormState
+- AccessCodeRecordState
+- .performBackgroundTask
+- .date
+- SiteDocumentFile
 - HelpAndSupportTableViewController
-- ReportPDFLayoutOptionsViewController
+- .tableView
 - Webapp security
 - load.ts
+- .generatePDFWithLayoutOptions
 - ReportSnapshotMapperTests
 - InspectionItemRecordedIssuesTests
+- CloudKitSyncStatus
 - .count
 - 0021-session-secrets-in-icloud-keychain.md
+- SessionCustomerHopTests
 - 0023-three-lists-hop-inside-the-session-read.md
 - run_tests.sh
 - vite-env.d.ts
@@ -373,17 +377,26 @@
 - sessions
 - 0025-stored-photo-is-not-the-camera-original.md
 - 0024-both-screens-commit-the-site-pair-on-the-form.md
+- DateWindowTests
 - docker-entrypoint.sh
 - vercel.json
-- FilterChipView
+- .tableView
 - Help & Support content
-- .date
 - ReportPackage
+- 📊 CloudKit Data Structure
+- 🐛 Troubleshooting
+- .init
 - Snapshots at the Report export seam, not Inspection entities
 - 0032-choices-are-the-inspections-a-report-is-picked-from.md
 - 0034-a-customer-delete-is-staged.md
 - 0036-one-camera-path-names-the-next-step.md
+- Start
+- DeleteAccountCloudFake
 - .init
+- .numberOfSections
+- PasswordCheck
+- Systems Inspector
+- .setUp
 - fblpromiseerror
 - 0013-importance-critical-means-immediate.md
 - 0012-siteracking-standardized-load.md
@@ -395,8 +408,8 @@
 4. `SessionOpeningTests` - 49 edges
 5. `UserManager` - 48 edges
 6. `ReportViewController` - 47 edges
-7. `CustomerFormViewController` - 45 edges
-8. `XCTest` - 45 edges
+7. `XCTest` - 47 edges
+8. `CustomerFormViewController` - 45 edges
 9. `CoreData` - 44 edges
 10. `SiteRackingSection` - 44 edges
 
@@ -421,71 +434,71 @@
 - **Pallet Rack Storage Assembly** — systems_inspector_assets_xcassets_launchicon_imageset_rackicon_upright_frames, systems_inspector_assets_xcassets_launchicon_imageset_rackicon_load_beams, systems_inspector_assets_xcassets_launchicon_imageset_rackicon_beam_decking, systems_inspector_assets_xcassets_launchicon_imageset_rackicon_wooden_pallets, systems_inspector_assets_xcassets_launchicon_imageset_rackicon_palletized_cartons [EXTRACTED 1.00]
 - **Working Warehouse Occupancy Scene** — systems_inspector_assets_xcassets_launchicon_imageset_rackicon_selective_pallet_racking, systems_inspector_assets_xcassets_launchicon_imageset_rackicon_mixed_bay_occupancy, systems_inspector_assets_xcassets_launchicon_imageset_rackicon_floor_pallet_storage [INFERRED 0.85]
 
-## Communities (378 total, 234 thin omitted)
+## Communities (392 total, 240 thin omitted)
 
-### Community 0 - "InspectionItemFormState"
-Cohesion: 0.12
-Nodes (15): InspectionItemFormState, .atPhotoCap, .hasContent, .issueDisplayLabels, .isValid, Photo, Bool, Importance (+7 more)
+### Community 0 - "SiteRacking"
+Cohesion: 0.10
+Nodes (22): Encoder, .siteRackingSubtitle, SiteRacking, .anchorsRecorded, .anchorsSummary, .beamsRecorded, .beamsSummary, .crossBarsRecorded (+14 more)
 
-### Community 1 - "AccessCodeGate.swift"
-Cohesion: 0.25
-Nodes (20): accessAccount(), accessCodeGateBypassed(), AccessCodeRecordState, claimed, issued, missing, retired, unreadable (+12 more)
+### Community 1 - "AccessRoute"
+Cohesion: 0.20
+Nodes (22): accessAccount(), accessCodeGateBypassed(), AccessResolution, AccessRoute, deleteFinishing, enterCode, login, mainApp (+14 more)
 
-### Community 2 - "Customer"
-Cohesion: 0.05
-Nodes (61): CSSearchableIndex, CSSearchableItem, Web load sits in front of CloudKit and in-memory adapters, Session-stamped Customer reads leave the Reports tab out, Customer, SiteDocumentAcceptance, allowed, .message (+53 more)
+### Community 2 - "SessionCustomerRead.swift"
+Cohesion: 0.22
+Nodes (28): fetchSessionCustomer(), fetchSessionCustomers(), fetchSessionInspectionItems(), fetchSessionInspections(), HoppedPage, materialize(), readInBackground(), sessionCustomerPage() (+20 more)
 
 ### Community 3 - "String"
-Cohesion: 0.13
-Nodes (26): Codable, Decoder, Equatable, String, AnchorSpec, .blank, CrossBarSpec, .blank (+18 more)
+Cohesion: 0.07
+Nodes (36): Codable, Decoder, Equatable, String, AnalyticsManager, EventCategory, authentication, security (+28 more)
 
 ### Community 4 - "CustomerFormViewController"
-Cohesion: 0.08
-Nodes (14): NSRange, CustomerFormDelegate, CustomerFormViewController, Bool, Customer, NSCoder, NSNotification, String (+6 more)
+Cohesion: 0.11
+Nodes (8): CustomerFormViewController, NSNotification, UILabel, UIScrollView, UIStackView, UITextAutocapitalizationType, UITextField, UIView
 
 ### Community 5 - ".names"
-Cohesion: 0.22
-Nodes (14): CatalogName, Task 3: Catalog module, Task 6: SiteRackingViewController, Catalog, CatalogAddResult, added, blank, duplicate (+6 more)
+Cohesion: 0.30
+Nodes (10): CatalogName, Task 3: Catalog module, Task 6: SiteRackingViewController, Catalog, CatalogKind, deckType, manufacturer, wireDeckManufacturer (+2 more)
 
 ### Community 6 - "InspectionItemDetailViewController"
-Cohesion: 0.25
-Nodes (5): InspectionItemDetailViewController, CGFloat, Importance, InspectionItem, UIStackView
+Cohesion: 0.19
+Nodes (6): InspectionItemDetailViewController, CGFloat, Importance, InspectionItem, NSCoder, UIStackView
 
-### Community 7 - "SessionSecret"
-Cohesion: 0.15
-Nodes (15): os, Security, Sendable, KeychainSessionSecretStore, MemorySessionSecretStore, SessionSecret, .hasPassword, .hasSecurityAnswer (+7 more)
+### Community 7 - "KeychainSessionSecretStore"
+Cohesion: 0.16
+Nodes (11): os, Security, Sendable, KeychainSessionSecretStore, MemorySessionSecretStore, SessionSecretMessage, SessionSecretRules, Any (+3 more)
 
 ### Community 8 - ".resolve"
 Cohesion: 0.07
 Nodes (38): CaseIterable, ClosedRange, Column, ColumnBuilder, PDFItemLayoutInput, .trimmedComments, .trimmedSecondary, PDFResolvedTableLayout (+30 more)
 
 ### Community 9 - "SessionOpeningTests"
-Cohesion: 0.14
-Nodes (6): EmailLockClock, SessionOpeningTests, Bool, NSManagedObjectContext, NSPersistentContainer, String
+Cohesion: 0.13
+Nodes (9): SessionSecret, .hasPassword, .hasSecurityAnswer, Int, SessionOpeningTests, Bool, NSManagedObjectContext, NSPersistentContainer (+1 more)
 
 ### Community 10 - "InspectorSettingsFormViewController"
 Cohesion: 0.09
-Nodes (16): Form, companyInformation, inspectorName, InspectorSettingsFormViewController, Bool, Notification, NSCoder, String (+8 more)
+Nodes (17): Form, companyInformation, inspectorName, InspectorSettingsFormViewController, Bool, Notification, NSCoder, String (+9 more)
 
 ### Community 12 - "Importance"
 Cohesion: 0.12
 Nodes (12): Comparable, Counts, Importance, .isImmediate, monitor, needsImmediateAttention, .phrase, .toggled (+4 more)
 
 ### Community 13 - "InspectionItemFormViewController"
-Cohesion: 0.08
-Nodes (14): One InspectionItem form screen owns chrome and persist, InspectionItemFormViewController, .hasContent, NSLayoutConstraint, NSNotification, UIButton, UILabel, UIScrollView (+6 more)
+Cohesion: 0.10
+Nodes (14): One InspectionItem form screen owns chrome and persist, InspectionItemFormDelegate, InspectionItemFormViewController, .hasContent, Mode, create, edit, Bool (+6 more)
 
 ### Community 14 - "MainTabBarController"
 Cohesion: 0.08
 Nodes (19): MainTabBarController, Bool, Customer, Int, Notification, String, UIImage, UIImageView (+11 more)
 
 ### Community 15 - "SortCriteria"
-Cohesion: 0.17
-Nodes (16): Item, ReportOrder, SortCriteria, customer, date, entryOrder, importance, issue (+8 more)
+Cohesion: 0.14
+Nodes (18): Item, CombinedPDFJoinRule, ReportInspectionQuery, ReportOrder, SortCriteria, customer, date, entryOrder (+10 more)
 
-### Community 16 - ".loginTapped"
-Cohesion: 0.20
-Nodes (3): Bool, String, Production logging
+### Community 16 - "Customer"
+Cohesion: 0.18
+Nodes (15): Customer, SiteDocumentAcceptance, allowed, .message, tooLarge, wrongType, SiteDocumentEntry, document (+7 more)
 
 ### Community 18 - "CloudKitAccessCodeClient"
 Cohesion: 0.17
@@ -496,28 +509,28 @@ Cohesion: 0.08
 Nodes (24): CodingKey, CodingKeys, anchors, beams, capacity, construction, crossBars, decks (+16 more)
 
 ### Community 20 - ".refreshPhotoStrip"
-Cohesion: 0.15
-Nodes (5): NSPersistentStoreCoordinator, Int, Issue, Set, NSManagedObjectID
+Cohesion: 0.18
+Nodes (3): Int, Issue, Set
 
 ### Community 21 - "AccountCreationViewController"
-Cohesion: 0.11
-Nodes (10): AccountCreationViewController, Bool, NSNotification, String, UIActivityIndicatorView, UIButton, UILabel, UITextField (+2 more)
+Cohesion: 0.05
+Nodes (21): AccountCreationViewController, Bool, NSNotification, String, UIActivityIndicatorView, UIButton, UILabel, UITextField (+13 more)
 
 ### Community 22 - "EmailReportActivity"
 Cohesion: 0.12
 Nodes (15): CopySummaryActivity, .activityImage, .activityTitle, .activityType, EmailReportActivity, .activityImage, .activityTitle, .activityType (+7 more)
 
-### Community 23 - "UserManager"
-Cohesion: 0.19
-Nodes (12): SessionSecretStore, CreationPrelude, ready, refused, SendableUserDefaults, SessionKeys, NSManagedObjectContext, UserDefaults (+4 more)
+### Community 23 - "Data"
+Cohesion: 0.17
+Nodes (18): SessionSecretStore, Data, CreationPrelude, ready, refused, LoginGate, noUser, ready (+10 more)
 
 ### Community 24 - "SessionOpening"
 Cohesion: 0.10
 Nodes (25): The Email lock sits inside Session opening, An Email is trimmed, and the whole value must be an address, .context, SessionDeletion, matched, refused, waiting, SessionNotice (+17 more)
 
 ### Community 25 - "CoreDataManager"
-Cohesion: 0.12
-Nodes (16): CKError, Confirmed deletes save beside the write, NSManagedObject, NSPersistentCloudKitContainer, NSPersistentStoreDescription, coreDataLog(), CoreDataManager, .currentCloudKitSyncStatus (+8 more)
+Cohesion: 0.15
+Nodes (13): CKError, Confirmed deletes save beside the write, NSManagedObject, NSPersistentCloudKitContainer, NSPersistentStoreDescription, coreDataLog(), CoreDataManager, .currentCloudKitSyncStatus (+5 more)
 
 ### Community 26 - "CustomerDirectoryViewController"
 Cohesion: 0.06
@@ -539,85 +552,85 @@ Nodes (8): Hashable, Issue, Node, Path, .name, Bool, Set, String
 Cohesion: 0.20
 Nodes (8): CAGradientLayer, SkeletonCell, SkeletonView, SubtitleCell, CGRect, NSCoder, String, UITableViewCell
 
-### Community 31 - "Data"
-Cohesion: 0.23
-Nodes (9): Data, LoginGate, noUser, ready, waiting, PBKDF2, Bool, Int (+1 more)
+### Community 31 - "InspectionItemIntakeTests"
+Cohesion: 0.16
+Nodes (7): InspectionItemIntakeTests, InspectionItem, Int32, NSManagedObjectContext, NSPersistentContainer, UIColor, UIImage
 
 ### Community 32 - "AccountLockoutManager"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (11): AccountLockoutManager, Keys, Bool, Date, Int, String, TimeInterval, UserDefaults (+3 more)
 
-### Community 33 - "InspectionItemIntakeTests"
-Cohesion: 0.18
-Nodes (6): Int32, InspectionItemIntakeTests, NSManagedObjectContext, NSPersistentContainer, UIColor, UIImage
+### Community 33 - "InspectionItemFormState"
+Cohesion: 0.13
+Nodes (15): InspectionItemFormState, .atPhotoCap, .hasContent, .issueDisplayLabels, .isValid, Photo, Bool, Importance (+7 more)
 
-### Community 34 - "SessionTestDefaults"
-Cohesion: 0.14
+### Community 34 - ".startSession"
+Cohesion: 0.16
 Nodes (4): SessionTestDefaults, String, UserDefaults, UserManagerSessionTests
 
 ### Community 35 - "AccessCodeGateTests"
 Cohesion: 0.19
 Nodes (3): String, AccessCodeGateTests, UserDefaults
 
-### Community 36 - ".siteDocumentPhoto"
-Cohesion: 0.25
-Nodes (7): ImageIO, StoredPhoto, CGFloat, CGSize, String, T, UIImage
+### Community 36 - "StoredPhotoTests"
+Cohesion: 0.14
+Nodes (11): ImageIO, StoredPhoto, CGFloat, CGSize, String, T, UIImage, StoredPhotoTests (+3 more)
 
 ### Community 37 - "IssueSelectionViewController"
-Cohesion: 0.13
-Nodes (10): IssueSelectionDelegate, IssueSelectionViewController, Issue, Set, String, UISearchController, UIView, UISearchResultsUpdating (+2 more)
+Cohesion: 0.14
+Nodes (9): IssueSelectionDelegate, IssueSelectionViewController, Issue, Set, String, UISearchController, UIView, UISearchResultsUpdating (+1 more)
 
-### Community 38 - "SiteRacking"
-Cohesion: 0.09
-Nodes (27): .siteRackingSubtitle, SiteRacking, .anchorsRecorded, .anchorsSummary, .beamsRecorded, .beamsSummary, .crossBarsRecorded, .crossBarsSummary (+19 more)
+### Community 38 - "Row"
+Cohesion: 0.23
+Nodes (10): .allowsStandardized, ReportOrderTests, Row, Date, Importance, Int32, Issue, Set (+2 more)
 
 ### Community 40 - "CatalogTests"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (4): Task 2: Core Data model, CatalogTests, NSManagedObjectContext, NSPersistentContainer
 
-### Community 41 - "UIKit"
-Cohesion: 0.11
-Nodes (10): CommonCrypto, CoreData, CoreSpotlight, CoreText, FirebaseCore, MessageUI, PhotosUI, QuickLook (+2 more)
+### Community 41 - "SiteRackingViewController.swift"
+Cohesion: 0.13
+Nodes (7): AVFoundation, CoreSpotlight, CoreText, MessageUI, PhotosUI, QuickLook, UniformTypeIdentifiers
 
-### Community 42 - ".predicate"
-Cohesion: 0.17
-Nodes (9): Calendar, NSPredicate, UUID, ReportInspectionQueryTests, Date, NSManagedObjectContext, NSPersistentContainer, String (+1 more)
+### Community 42 - "Filter"
+Cohesion: 0.15
+Nodes (11): Filter, Calendar, NSPredicate, String, UUID, ReportInspectionQueryTests, Date, NSManagedObjectContext (+3 more)
 
-### Community 43 - "ForgotPasswordViewController"
-Cohesion: 0.16
-Nodes (6): ForgotPasswordViewController, String, UIActivityIndicatorView, UIButton, UILabel, UITextField
+### Community 43 - ".items"
+Cohesion: 0.19
+Nodes (8): CSSearchableIndex, CSSearchableItem, Web load sits in front of CloudKit and in-memory adapters, Session-stamped Customer reads leave the Reports tab out, CustomerSearchIndex, String, UUID, CustomerSearchIndexTests
 
 ### Community 44 - "Pallet Racking"
 Cohesion: 0.29
 Nodes (10): Systems Inspector App Icon, Cardboard Cartons, Empty Beam Levels, Floor Pallet Storage, Load Beams, Pallet Racking, Selective Pallet Rack, Upright Frames (+2 more)
 
-### Community 45 - "AccessRoute"
-Cohesion: 0.10
-Nodes (20): AccessCodeNotice, notIssued, otherAppleID, retired, AccessRoute, deleteFinishing, enterCode, login (+12 more)
+### Community 45 - "AccessCodeViewController"
+Cohesion: 0.13
+Nodes (12): AccessCodeNotice, notIssued, otherAppleID, retired, AccessCodeViewController, NSCoder, String, UIActivityIndicatorView (+4 more)
 
 ### Community 46 - "Foundation"
-Cohesion: 0.11
-Nodes (7): FirebaseAnalytics, FirebaseCrashlytics, Foundation, RecordedOrder, Int32, T, RecordedOrderTests
+Cohesion: 0.10
+Nodes (10): CommonCrypto, CryptoKit, FirebaseAnalytics, FirebaseCrashlytics, Foundation, PasswordResetOutcome, answerRefused, replaced (+2 more)
 
 ### Community 47 - "Selective Pallet Racking"
 Cohesion: 0.33
 Nodes (9): Beam-Level Decking, Floor-Level Pallet Storage, Launch Icon Rack Scene, Horizontal Load Beams, Mixed Bay Occupancy, Palletized Cardboard Cartons, Selective Pallet Racking, Steel Upright Frames (+1 more)
 
 ### Community 48 - "SiteRackingTests"
-Cohesion: 0.11
-Nodes (5): Task 1: SiteRacking value type, Encoder, BeamSpec, .blank, SiteRackingTests
+Cohesion: 0.12
+Nodes (6): Task 1: SiteRacking value type, BeamSpec, .blank, DeckSpec, .blank, SiteRackingTests
 
-### Community 49 - "StoredPhotoTests"
-Cohesion: 0.23
-Nodes (4): StoredPhotoTests, CGFloat, CGSize, UIImage
+### Community 49 - "SessionCustomerFetchTests"
+Cohesion: 0.15
+Nodes (6): fetchSessionCustomerSearchEntries(), SessionCustomerSearchEntry, String, SessionCustomerFetchTests, NSManagedObjectContext, NSPersistentContainer
 
-### Community 50 - "customerCodec.ts"
-Cohesion: 0.22
-Nodes (9): CustomerCloudKitRecord, customerDesiredKeys, customerField, decodeCustomer(), fieldString(), recordHasStamp(), selectStamped(), stampField (+1 more)
+### Community 50 - ".create"
+Cohesion: 0.16
+Nodes (8): NSPersistentStoreCoordinator, InspectionItemIntake, Bool, InspectionItem, Int32, NSManagedObjectContext, NSManagedObjectID, UIImage
 
 ### Community 52 - "UserManagerPasswordTests"
-Cohesion: 0.20
-Nodes (9): PasswordCheck, absent, match, mismatch, waiting, NSManagedObjectContext, NSPersistentContainer, String (+1 more)
+Cohesion: 0.32
+Nodes (4): NSManagedObjectContext, NSPersistentContainer, String, UserManagerPasswordTests
 
 ### Community 53 - "CoreDataManager.swift"
 Cohesion: 0.11
@@ -640,16 +653,16 @@ Cohesion: 0.15
 Nodes (10): AppDelegate, Any, Bool, Set, UIScene, UISceneSession, UIApplication, UIApplicationDelegate (+2 more)
 
 ### Community 59 - "ReportExportTests"
-Cohesion: 0.19
-Nodes (6): Selected Inspections reach Report through ReportFromInspections, StaticString, ReportRequest, ReportExportTests, Date, UInt
+Cohesion: 0.15
+Nodes (11): Selected Inspections reach Report through ReportFromInspections, StaticString, ReportRequest, ReportExportTests, Date, Int32, Issue, Set (+3 more)
 
-### Community 60 - "AnalyticsManager"
-Cohesion: 0.17
-Nodes (8): AnalyticsManager, EventCategory, authentication, security, userActions, Any, Bool, Int
+### Community 60 - "ReportNames"
+Cohesion: 0.21
+Nodes (8): Company, Key, ReportNames, Bool, String, UserDefaults, ReportNamesTests, UserDefaults
 
 ### Community 61 - "NarrowingSheetViewController"
-Cohesion: 0.21
-Nodes (5): NarrowingSheetViewController, String, UITextField, UIView, Void
+Cohesion: 0.18
+Nodes (6): NarrowingSheetViewController, NSCoder, String, UITextField, UIView, Void
 
 ### Community 63 - "Eastern Lift Truck Co. Company Logo"
 Cohesion: 0.83
@@ -657,23 +670,23 @@ Nodes (4): Eastern Lift Truck Co. Company Logo, Eastern Lift Truck Co., Forklift
 
 ### Community 64 - "ReportViewController"
 Cohesion: 0.14
-Nodes (10): QLPreviewControllerDataSource, ReportViewController, .selectedInspections, NSLayoutConstraint, NSManagedObjectID, Set, String, UIButton (+2 more)
+Nodes (10): QLPreviewControllerDataSource, ReportViewController, .selectedInspections, Bool, NSLayoutConstraint, NSManagedObjectID, Set, String (+2 more)
 
 ### Community 65 - "SettingsViewController"
-Cohesion: 0.11
-Nodes (9): SettingsViewController, IndexPath, Int, NSObjectProtocol, String, UIFont, UITableView, UITableViewCell (+1 more)
+Cohesion: 0.14
+Nodes (7): SettingsViewController, IndexPath, NSObjectProtocol, String, UIFont, UITableViewCell, UIView
 
 ### Community 66 - ".data"
 Cohesion: 0.18
 Nodes (7): Customer SiteRacking Implementation Plan, Global Constraints, Spec coverage, StoredZipArchive, String, UInt16, UInt32
 
-### Community 67 - "ReportItemSnapshot"
-Cohesion: 0.14
-Nodes (13): ReportCustomerSnapshot, ReportItemSnapshot, Importance, Int32, Issue, Set, String, UUID (+5 more)
+### Community 67 - "ReportInspectionSnapshot"
+Cohesion: 0.17
+Nodes (13): Format, csv, pdf, ReportCustomerSnapshot, ReportInspectionSnapshot, ReportItemSnapshot, Date, Importance (+5 more)
 
-### Community 68 - ".apply"
-Cohesion: 0.35
-Nodes (5): AccessCodeCoordinator, Bool, String, UIViewController, UIWindow
+### Community 68 - "AccessCodeCoordinator"
+Cohesion: 0.17
+Nodes (8): AccessCodeCoordinator, Bool, String, UIViewController, UIWindow, AccessCodeCoordinatorTests, String, UserDefaults
 
 ### Community 69 - "PasswordRecoveryManager"
 Cohesion: 0.14
@@ -683,9 +696,9 @@ Nodes (10): PasswordRecoveryManager, RecoveryState, question, unavailable, waiti
 Cohesion: 0.20
 Nodes (18): drawFooter(), drawImageCell(), drawImportanceCell(), drawTableHeader(), drawWrappedCell(), generatePDF(), issueText(), itemRowHeight() (+10 more)
 
-### Community 71 - "SecretScreenCover"
-Cohesion: 0.23
-Nodes (5): Bool, SecretScreenCover, NSObjectProtocol, UIView, UIViewController
+### Community 71 - "XCTestCase"
+Cohesion: 0.07
+Nodes (9): URL, SiteDocumentFileTests, CustomerDirectoryUITests, XCUIApplication, Systems_InspectorUITests, Bool, Systems_InspectorUITestsLaunchTests, .runsForEachTargetApplicationUIConfiguration (+1 more)
 
 ### Community 76 - "inspectionItemCodec.ts"
 Cohesion: 0.16
@@ -699,21 +712,21 @@ Nodes (39): NSManagedObjectModel, 10. Update Subtask (`update_subtask`), 11. Set
 Cohesion: 0.06
 Nodes (36): Flag, aisleGuarding, aisleGuardingDamaged, aisleGuardingMissing, aisleGuardingRepairRequired, anchors, anchorsDamaged, anchorsMissing (+28 more)
 
-### Community 88 - ".renderInspectionItemWithInlinePhoto"
-Cohesion: 0.27
-Nodes (6): NSAttributedString, Any, CGPoint, CGRect, UIColor, UIImage
+### Community 87 - "DeleteAccountTests"
+Cohesion: 0.25
+Nodes (7): AccessCodeCache, UserDefaults, DeleteAccountTests, Int, NSManagedObjectContext, NSPersistentContainer, URL
 
 ### Community 91 - "🚀 Deployment Steps"
 Cohesion: 0.20
 Nodes (10): 5.1 Create New Application, 5.2 Configure Build Settings, 5.3 Single-Port Routing, 5.4 Configure Health Checks, 🚀 Deployment Steps, Step 1: Prepare Repository, Step 2: Configure CloudKit variables (runtime **or** build-time), Step 3: Test Locally with Docker (+2 more)
 
 ### Community 92 - "ClaimCheck"
-Cohesion: 0.33
-Nodes (4): ClaimCheck, Bool, Int, UserDefaults
+Cohesion: 0.43
+Nodes (5): AccessCodeCloudClient, ClaimCheck, Bool, Int, UserDefaults
 
 ### Community 99 - "InspectionFormViewModel"
-Cohesion: 0.13
-Nodes (11): NSObject, InspectionFormViewModel, .inspection, Bool, Customer, Date, InspectionFormViewModelTests, Customer (+3 more)
+Cohesion: 0.14
+Nodes (11): Task 7: Hosts (form + details), NSObject, InspectionFormViewModel, .inspection, Bool, Customer, InspectionFormViewModelTests, Customer (+3 more)
 
 ### Community 100 - "cloudkit.ts"
 Cohesion: 0.09
@@ -727,24 +740,24 @@ Nodes (31): Photo bytes at the InspectionItem seam, not slots or files, The stor
 Cohesion: 0.07
 Nodes (27): autoprefixer, eslint, eslint-plugin-react-hooks, eslint-plugin-react-refresh, jspdf, postcss, react-dom, tailwindcss (+19 more)
 
-### Community 117 - ".run"
-Cohesion: 0.19
-Nodes (9): ReportFromInspections, Selection, Bool, String, Void, ReportFromInspectionsTests, NSManagedObjectContext, NSManagedObjectID (+1 more)
+### Community 117 - ".saveTapped"
+Cohesion: 0.16
+Nodes (5): NSRange, CustomerFormDelegate, Bool, String, HapticManager
 
 ### Community 122 - "CloudKit Setup Guide - Systems Inspector"
-Cohesion: 0.09
-Nodes (23): 📚 Additional Resources, Apple Documentation, Authentication Flow, Backend (optional), 📊 CloudKit Data Structure, CloudKit Setup Guide - Systems Inspector, Code Examples, Customer Record (+15 more)
-
-### Community 124 - ".imagePickerController"
-Cohesion: 0.22
-Nodes (3): Any, String, UIImagePickerController
+Cohesion: 0.12
+Nodes (17): 1. Key Management, 2. Access Control, 3. Data Protection, 📚 Additional Resources, Apple Documentation, Authentication Flow, Backend (optional), CloudKit Setup Guide - Systems Inspector (+9 more)
 
 ### Community 125 - "Pallet Rack Safety — User Guide"
 Cohesion: 0.13
 Nodes (15): Account, Contents, Create an account, Customers, Forgot password, Getting started, Inspections, Lockout (+7 more)
 
+### Community 130 - ".setupUI"
+Cohesion: 0.15
+Nodes (6): NSLayoutConstraint, NSNotification, String, UIButton, UILabel, UIView
+
 ### Community 131 - ".read"
-Cohesion: 0.20
+Cohesion: 0.22
 Nodes (7): InspectionItemReading, Bool, String, Text, .csvIssues, .issueText, InspectionItemReadingTests
 
 ### Community 132 - ".lines"
@@ -755,9 +768,9 @@ Nodes (4): Lines, PostalAddress, String, PostalAddressTests
 Cohesion: 0.10
 Nodes (8): IssueTests, .bracing, .bracingHorizontal, .damage, .front, .rearDamage, .upright, Issue
 
-### Community 139 - "Filter"
-Cohesion: 0.27
-Nodes (5): NSCoder, CombinedPDFJoinRule, Filter, ReportInspectionQuery, String
+### Community 139 - "customerCodec.ts"
+Cohesion: 0.22
+Nodes (9): CustomerCloudKitRecord, customerDesiredKeys, customerField, decodeCustomer(), fieldString(), recordHasStamp(), selectStamped(), stampField (+1 more)
 
 ### Community 152 - "compilerOptions"
 Cohesion: 0.10
@@ -768,20 +781,20 @@ Cohesion: 0.15
 Nodes (10): EmptyStateView, CGFloat, CGRect, NSCoder, String, UIButton, UIColor, UILabel (+2 more)
 
 ### Community 155 - "CustomerDetailsViewController"
-Cohesion: 0.18
-Nodes (6): CustomerDetailsViewController, Customer, NSLayoutConstraint, NSManagedObjectID, String, UILabel
+Cohesion: 0.13
+Nodes (12): CustomerDetailsViewController, CGPoint, Customer, IndexPath, Int, NSLayoutConstraint, NSManagedObjectID, String (+4 more)
 
 ### Community 160 - "ReportGenerator"
-Cohesion: 0.21
-Nodes (9): Layout, ReportGenerator, ReportHeader, SortedItem, CGFloat, Int, ReportInspectionSnapshot, Date (+1 more)
+Cohesion: 0.20
+Nodes (8): Layout, ReportGenerator, ReportHeader, SortedItem, CGFloat, Int, UIImage, UIGraphicsPDFRendererContext
 
 ### Community 168 - "InspectionItemPhotoBytesTests"
 Cohesion: 0.05
 Nodes (24): Double, NSString, ImageCacheManager, CGFloat, Int, String, UIImage, Void (+16 more)
 
 ### Community 173 - "InspectionDetailsViewController"
-Cohesion: 0.16
-Nodes (8): InspectionDetailsViewController, Bool, CGPoint, IndexPath, Int, UITableView, UITableViewCell, UIContextMenuConfiguration
+Cohesion: 0.24
+Nodes (3): InspectionDetailsViewController, Bool, UITableViewDataSource
 
 ### Community 174 - "cloudkitBootstrap.tsx"
 Cohesion: 0.12
@@ -799,9 +812,9 @@ Nodes (3): Web app, Documentation index, Layout
 Cohesion: 0.12
 Nodes (15): Code Analysis & Refactoring Techniques, Configuration Management (Updated), Determining the Next Task, Implementation Drift Handling, Iterative Subtask Implementation, Managing Task Dependencies, Primary Interaction: MCP Server vs. CLI, Standard Development Workflow Process (+7 more)
 
-### Community 187 - "SiteDocumentFile"
+### Community 187 - "CustomerSiteDocumentTests"
 Cohesion: 0.15
-Nodes (9): SiteDocumentFile, String, UUID, CustomerSiteDocumentTests, CGSize, Customer, NSManagedObjectContext, NSPersistentContainer (+1 more)
+Nodes (6): CustomerSiteDocumentTests, CGSize, Customer, NSManagedObjectContext, NSPersistentContainer, UIImage
 
 ### Community 196 - "Deployment Guide - Systems Inspector Web App"
 Cohesion: 0.13
@@ -811,9 +824,9 @@ Nodes (15): 1. Coolify Instance, 2. CloudKit Setup, 3. Local Requirements, Build
 Cohesion: 0.13
 Nodes (15): devDependencies, autoprefixer, eslint, eslint-plugin-react-hooks, eslint-plugin-react-refresh, postcss, tailwindcss, @types/react (+7 more)
 
-### Community 210 - "ReportOrderTests"
-Cohesion: 0.62
-Nodes (4): ReportOrderTests, Date, String, Visit
+### Community 210 - "LatestCall"
+Cohesion: 0.33
+Nodes (5): LatestCall, .token, Bool, Int, LatestCallTests
 
 ### Community 220 - "App.tsx"
 Cohesion: 0.13
@@ -823,29 +836,21 @@ Nodes (21): react, AuthInitializer(), PrivateRoute(), Layout(), PublicDocument()
 Cohesion: 0.35
 Nodes (5): Paths at the InspectionItem Issue seam, not Flag maps, InspectionItem, Bool, Issue, Set
 
-### Community 226 - ".init"
-Cohesion: 0.40
-Nodes (4): Mode, edit, InspectionItem, NSCoder
+### Community 226 - ".run"
+Cohesion: 0.19
+Nodes (9): ReportFromInspections, Selection, Bool, String, Void, ReportFromInspectionsTests, NSManagedObjectContext, NSManagedObjectID (+1 more)
 
-### Community 228 - ".update"
-Cohesion: 0.33
-Nodes (4): InspectionItemIntake, Bool, InspectionItem, UIImage
-
-### Community 229 - "PasswordResetOutcome"
-Cohesion: 0.40
-Nodes (5): PasswordResetOutcome, answerRefused, replaced, unknownEmail, writeFailed
+### Community 228 - ".renderInspectionItemWithInlinePhoto"
+Cohesion: 0.30
+Nodes (5): NSAttributedString, Any, CGPoint, CGRect, UIColor
 
 ### Community 233 - "SceneDelegate"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (11): NSUserActivity, SceneDelegate, NSObjectProtocol, Set, String, UIScene, UISceneSession, UIWindow (+3 more)
 
 ### Community 237 - "Error"
-Cohesion: 0.10
-Nodes (17): CloudKitSyncStatus, failed, inProgress, notStarted, succeeded, MFMailComposeResult, MFMailComposeViewController, MFMailComposeResult (+9 more)
-
-### Community 248 - ".tableView"
-Cohesion: 0.22
-Nodes (6): IndexPath, Int, QLPreviewController, QLPreviewItem, UITableView, UITableViewCell
+Cohesion: 0.13
+Nodes (12): MFMailComposeResult, MFMailComposeViewController, MFMailComposeResult, MFMailComposeViewController, SessionReadHopError, storeUnavailable, unresolved, MFMailComposeResult (+4 more)
 
 ### Community 251 - "ReportProgressOverlay"
 Cohesion: 0.19
@@ -879,9 +884,9 @@ Nodes (4): iOS app (themes), Planning and improvements (condensed), Priorities (
 Cohesion: 0.29
 Nodes (7): Deploy, Documentation, Env (frontend), Layout, Local dev, Stack, Systems Inspector — Web
 
-### Community 293 - ".success"
-Cohesion: 0.18
-Nodes (4): AVFoundation, InspectionItemFormDelegate, create, Bool
+### Community 293 - "Bool"
+Cohesion: 0.40
+Nodes (3): PBKDF2, Bool, Int
 
 ### Community 305 - "Firebase (Analytics & Crashlytics)"
 Cohesion: 0.22
@@ -892,40 +897,40 @@ Cohesion: 0.40
 Nodes (5): SessionLogin, locked, refused, started, waiting
 
 ### Community 308 - "FilterPreset"
-Cohesion: 0.38
+Cohesion: 0.42
 Nodes (4): FilterPreset, FilterPresetStorage, Int, String
 
-### Community 309 - "XCTest"
-Cohesion: 0.14
-Nodes (3): CryptoKit, Systems_Inspector, XCTest
+### Community 309 - "UIKit"
+Cohesion: 0.09
+Nodes (5): CoreData, FirebaseCore, Systems_Inspector, UIKit, XCTest
 
-### Community 310 - "XCTestCase"
-Cohesion: 0.11
-Nodes (7): URL, SiteDocumentFileTests, Systems_InspectorUITests, Bool, Systems_InspectorUITestsLaunchTests, .runsForEachTargetApplicationUIConfiguration, XCTestCase
+### Community 310 - "FilterChipView"
+Cohesion: 0.29
+Nodes (4): FilterChipView, NSCoder, String, Void
 
-### Community 311 - ".init"
-Cohesion: 0.50
-Nodes (3): Format, csv, pdf
+### Community 311 - ".sorted"
+Cohesion: 0.29
+Nodes (4): RecordedOrder, Int32, T, RecordedOrderTests
 
 ### Community 312 - "UIViewController"
 Cohesion: 0.15
 Nodes (12): InspectionPhotoStripView, InspectionPhotoStripViewDelegate, PhotoPreviewViewController, CGRect, Int, NSCoder, UIButton, UIImage (+4 more)
 
 ### Community 313 - "Customer SiteRacking and SiteDocuments"
-Cohesion: 0.11
-Nodes (20): Language, Systems Inspector, Approach, Catalog, CatalogName (new, CloudKit syncable), Customer, Customer SiteRacking and SiteDocuments, Data model (+12 more)
+Cohesion: 0.12
+Nodes (17): Language, Systems Inspector, Approach, Catalog, CatalogName (new, CloudKit syncable), Customer, Customer SiteRacking and SiteDocuments, Data model (+9 more)
 
 ### Community 314 - ".tableView"
-Cohesion: 0.20
-Nodes (5): HapticManager, IndexPath, Int, UITableView, UITableViewCell
+Cohesion: 0.29
+Nodes (4): IndexPath, Int, UITableView, UITableViewCell
 
 ### Community 317 - ".cityState"
-Cohesion: 0.32
+Cohesion: 0.38
 Nodes (3): String, ZipCodeLookup, ZipCodeLookupTests
 
 ### Community 318 - "DateWindow"
-Cohesion: 0.12
-Nodes (19): DateWindow, custom, last30Days, last7Days, Span, closed, halfOpen, .predicate (+11 more)
+Cohesion: 0.18
+Nodes (15): DateWindow, custom, last30Days, last7Days, Span, closed, halfOpen, .predicate (+7 more)
 
 ### Community 323 - "🔧 Step-by-Step Setup"
 Cohesion: 0.25
@@ -936,83 +941,123 @@ Cohesion: 0.29
 Nodes (6): HelpContentType, about, faq, troubleshooting, userGuide, NSCoder
 
 ### Community 327 - "PendingSyncTests"
-Cohesion: 0.18
+Cohesion: 0.20
 Nodes (5): PendingSync, NSManagedObjectContext, PendingSyncTests, NSManagedObjectContext, NSPersistentContainer
 
 ### Community 329 - "DeleteAccount"
-Cohesion: 0.06
-Nodes (37): MainActor, AccessCodeCloudClient, AccessCodeCache, UserDefaults, DeleteAccount, .isUnfinished, DeleteAccountProgress, DeleteAccountProgressStore (+29 more)
+Cohesion: 0.18
+Nodes (14): MainActor, DeleteAccount, .isUnfinished, DeleteAccountProgress, DeleteAccountProgressStore, Export, Notification.Name, Bool (+6 more)
 
-### Community 333 - "ClaimCloudFake"
+### Community 333 - "AccessCodeRecordState"
 Cohesion: 0.14
-Nodes (13): AccountCheck, signedIn, signedOut, unknown, ClaimResult, accepted, failed, ClaimAttempt (+5 more)
+Nodes (15): AccessCodeRecordState, claimed, issued, missing, retired, unreadable, ClaimResult, accepted (+7 more)
 
-### Community 334 - "🔒 Security Best Practices"
-Cohesion: 0.50
-Nodes (4): 1. Key Management, 2. Access Control, 3. Data Protection, 🔒 Security Best Practices
+### Community 334 - ".performBackgroundTask"
+Cohesion: 0.40
+Nodes (3): NSManagedObjectContext, TimeInterval, Void
 
-### Community 336 - "CustomerFormState"
+### Community 335 - ".date"
+Cohesion: 0.40
+Nodes (4): DateFormatters, Date, DateFormatter, String
+
+### Community 336 - "SiteDocumentFile"
 Cohesion: 0.09
-Nodes (22): SiteRacking JSON and SiteDocument records on Customer, not Inspection or Issues, File map, Task 4: SiteDocument files API, Task 5: CustomerFormState + CustomerIntake, Task 7: Hosts (form + details), Hosts, UUID, CustomerFormState (+14 more)
+Nodes (27): SiteRacking JSON and SiteDocument records on Customer, not Inspection or Issues, File map, Task 4: SiteDocument files API, Task 5: CustomerFormState + CustomerIntake, Goals, Hosts, Intake API, iOS UI (+19 more)
 
 ### Community 337 - "HelpAndSupportTableViewController"
-Cohesion: 0.14
-Nodes (13): AnyObject, Editing rules, Entry point, Help & Support — developer notes, Where the text lives, MFMailComposeViewControllerDelegate, HelpAndSupportTableViewController, SettingsActionsDelegate (+5 more)
+Cohesion: 0.22
+Nodes (9): AnyObject, Editing rules, Entry point, Help & Support — developer notes, Where the text lives, MFMailComposeViewControllerDelegate, HelpAndSupportTableViewController, SettingsActionsDelegate (+1 more)
+
+### Community 338 - ".tableView"
+Cohesion: 0.25
+Nodes (6): IndexPath, Int, QLPreviewController, QLPreviewItem, UITableView, UITableViewCell
 
 ### Community 339 - "Webapp security"
-Cohesion: 0.40
-Nodes (5): CloudKit web API token, HTTP security headers (no CSP on `serve`), iCloud asset URLs, Incident checklist (token compromise), Webapp security
+Cohesion: 0.33
+Nodes (6): CloudKit web API token, HTTP security headers (no CSP on `serve`), iCloud asset URLs, Incident checklist (token compromise), Production logging, Webapp security
 
 ### Community 340 - "load.ts"
 Cohesion: 0.20
 Nodes (12): Importance, IssuePath, createLoad(), dateMs(), Listed, LoadAdapter, sortInspectionsByDateDesc(), createMemoryAdapter() (+4 more)
 
 ### Community 342 - "ReportSnapshotMapperTests"
-Cohesion: 0.18
+Cohesion: 0.21
 Nodes (7): ReportSnapshotMapper, Bool, InspectionItem, ReportSnapshotMapperTests, NSManagedObjectContext, NSPersistentContainer, UIImage
 
 ### Community 343 - "InspectionItemRecordedIssuesTests"
-Cohesion: 0.24
+Cohesion: 0.27
 Nodes (4): InspectionItemRecordedIssuesTests, InspectionItem, NSManagedObjectContext, NSPersistentContainer
+
+### Community 344 - "CloudKitSyncStatus"
+Cohesion: 0.40
+Nodes (5): CloudKitSyncStatus, failed, inProgress, notStarted, succeeded
 
 ### Community 345 - ".count"
 Cohesion: 0.50
 Nodes (3): NSFetchRequest, Int, T
 
-### Community 358 - "LoginViewController"
-Cohesion: 0.12
-Nodes (10): LocalAuthentication, LoginViewController, .canCreateAccount, NSNotification, UIActivityIndicatorView, UIButton, UILabel, UITextField (+2 more)
+### Community 347 - "SessionCustomerHopTests"
+Cohesion: 0.24
+Nodes (4): SessionCustomerHopTests, Bool, NSManagedObjectContext, NSPersistentContainer
 
-### Community 367 - "FilterChipView"
-Cohesion: 0.29
-Nodes (4): FilterChipView, NSCoder, String, Void
+### Community 358 - "LoginViewController"
+Cohesion: 0.13
+Nodes (9): LocalAuthentication, LoginViewController, .canCreateAccount, NSNotification, UIActivityIndicatorView, UIButton, UILabel, UITextField (+1 more)
+
+### Community 362 - "DateWindowTests"
+Cohesion: 0.27
+Nodes (4): DateWindowTests, Calendar, Date, String
+
+### Community 367 - ".tableView"
+Cohesion: 0.40
+Nodes (4): IndexPath, Int, UITableView, UITableViewCell
 
 ### Community 368 - "Help & Support content"
 Cohesion: 0.40
 Nodes (5): About, FAQ, Help & Support content, Troubleshooting, User Guide
 
-### Community 369 - ".date"
-Cohesion: 0.40
-Nodes (4): DateFormatters, Date, DateFormatter, String
-
-### Community 370 - "ReportPackage"
+### Community 369 - "ReportPackage"
 Cohesion: 0.22
 Nodes (7): PDFKit, ReportPackage, ReportExportResult, empty, failed, joinFailed, package
 
+### Community 370 - "📊 CloudKit Data Structure"
+Cohesion: 0.40
+Nodes (5): 📊 CloudKit Data Structure, Customer Record, Inspection Record, InspectionItem Record, User Record
+
+### Community 371 - "🐛 Troubleshooting"
+Cohesion: 0.40
+Nodes (5): Error: "Authentication failed", Error: "Container not found", Error: "Record not found", Error: "Signature verification failed", 🐛 Troubleshooting
+
+### Community 377 - "Start"
+Cohesion: 0.50
+Nodes (4): Start, failed, finishing, notSignedIn
+
+### Community 378 - "DeleteAccountCloudFake"
+Cohesion: 0.20
+Nodes (7): AccountCheck, signedIn, signedOut, unknown, DeleteAccountCloudFake, Bool, String
+
+### Community 381 - "PasswordCheck"
+Cohesion: 0.40
+Nodes (5): PasswordCheck, absent, match, mismatch, waiting
+
+### Community 382 - "Systems Inspector"
+Cohesion: 0.50
+Nodes (3): Language, Reports, Systems Inspector
+
 ## Knowledge Gaps
-- **568 isolated node(s):** `AccessCodeCloudField`, `missing`, `issued`, `claimed`, `retired` (+563 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1272 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **234 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **571 isolated node(s):** `AccessCodeCloudField`, `missing`, `issued`, `claimed`, `retired` (+566 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1282 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **240 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Inspection` connect `load.ts` to `pdfGenerator.ts`, `inspectionItemCodec.ts`, `Snapshots at the Report export seam, not Inspection entities`, `ReportExportTests`, `ReportPreviewPage.tsx`?**
-  _High betweenness centrality (0.090) - this node is a cross-community bridge._
-- **Why does `UIKit` connect `UIKit` to `InspectionItemFormState`, `SplashViewController`, `CustomerFormViewController`, `.resolve`, `InspectorSettingsFormViewController`, `MainTabBarController`, `EmptyStateView`, `CustomerDirectoryViewController`, `SkeletonView`, `.siteDocumentPhoto`, `.success`, `IssueSelectionViewController`, `InspectionItemPhotoBytesTests`, `ForgotPasswordViewController`, `AccessRoute`, `Foundation`, `CoreDataManager.swift`, `XCTest`, `AppTheme`, `UIViewController`, `.tableView`, `NarrowingSheetViewController`, `.apply`, `SecretScreenCover`, `HelpAndSupportTableViewController`, `ReportPDFLayoutOptionsViewController`, `LoginViewController`, `FilterChipView`, `HelpContentViewController`, `ReportPackage`, `ReportProgressOverlay`?**
-  _High betweenness centrality (0.080) - this node is a cross-community bridge._
-- **Why does `ReportViewController` connect `ReportViewController` to `ReportGenerator`, `.fetchInspections`, `UIViewController`, `IssueSelectionViewController`, `UIKit`, `Filter`, `MainTabBarController`, `SortCriteria`, `ReportPDFLayoutOptionsViewController`, `.tableView`, `EmptyStateView`, `ReportProgressOverlay`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+  _High betweenness centrality (0.116) - this node is a cross-community bridge._
+- **Why does `InspectionItemFormViewController` connect `InspectionItemFormViewController` to `InspectionItemFormState`, `.setupUI`, `UIViewController`, `IssueSelectionViewController`, `InspectionItemDetailViewController`, `InspectorSettingsFormViewController`, `CustomerDetailsViewController`, `InspectionDetailsViewController`, `MainTabBarController`, `.init`, `.refreshPhotoStrip`, `.viewDidLoad`, `SiteRackingViewController`, `.imagePickerController`?**
+  _High betweenness centrality (0.088) - this node is a cross-community bridge._
+- **Why does `ReportViewController` connect `ReportViewController` to `ReportGenerator`, `ReportPDFLayoutOptionsViewController`, `IssueSelectionViewController`, `SiteRackingViewController.swift`, `Filter`, `InspectionDetailsViewController`, `MainTabBarController`, `SortCriteria`, `.tableView`, `.generatePDFWithLayoutOptions`, `UIViewController`, `EmptyStateView`, `ReportProgressOverlay`?**
+  _High betweenness centrality (0.075) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `InspectionItemFormViewController` (e.g. with `One InspectionItem form screen owns chrome and persist` and `.addInspectionTapped()`) actually correct?**
   _`InspectionItemFormViewController` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 4 inferred relationships involving `SiteRackingViewController` (e.g. with `Task 7: Hosts (form + details)` and `iOS UI`) actually correct?**
@@ -1020,4 +1065,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Are the 9 inferred relationships involving `SiteRacking` (e.g. with `Task 1: SiteRacking value type` and `Task 5: CustomerFormState + CustomerIntake`) actually correct?**
   _`SiteRacking` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `AccessCodeCloudField`, `missing`, `issued` to the rest of the system?**
-  _568 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _571 weakly-connected nodes found - possible documentation gaps or missing edges._

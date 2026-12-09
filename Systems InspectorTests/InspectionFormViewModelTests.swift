@@ -65,11 +65,11 @@ final class InspectionFormViewModelTests: XCTestCase {
         XCTAssertEqual(customer.inspections?.count ?? 0, 0)
     }
 
-    func testInspectionForNewItemCreatesInspectionAndStampsIdentity() {
+    func testInspectionForNewItemCreatesInspectionAndStampsIdentity() throws {
         let customer = makeCustomer()
         let session = UserManager.shared.sessionUserId
         let viewModel = InspectionFormViewModel(customer: customer)
-        let inspection = viewModel.inspectionForNewItem()
+        let inspection = try XCTUnwrap(viewModel.inspectionForNewItem())
         XCTAssertNotNil(inspection.id)
         XCTAssertNotNil(inspection.date)
         XCTAssertEqual(inspection.userId, session)
@@ -79,16 +79,16 @@ final class InspectionFormViewModelTests: XCTestCase {
         XCTAssertEqual((inspection.items as? Set<InspectionItem>)?.count ?? 0, 0)
     }
 
-    func testSecondInspectionForNewItemDoesNotRestamp() {
+    func testSecondInspectionForNewItemDoesNotRestamp() throws {
         let customer = makeCustomer()
         let viewModel = InspectionFormViewModel(customer: customer)
-        let first = viewModel.inspectionForNewItem()
+        let first = try XCTUnwrap(viewModel.inspectionForNewItem())
         let originalId = first.id
         let originalDate = first.date
         let originalUser = first.userId
         UserManager.shared.startSession(userId: UUID())
         UserDefaults.standard.set("Other Inspector", forKey: "inspectorName")
-        let second = viewModel.inspectionForNewItem()
+        let second = try XCTUnwrap(viewModel.inspectionForNewItem())
         XCTAssertTrue(first === second)
         XCTAssertEqual(second.id, originalId)
         XCTAssertEqual(second.date, originalDate)
@@ -115,16 +115,24 @@ final class InspectionFormViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.inspection?.userId, originalUser)
     }
 
-    func testResumeRepairsNilUserIdOnly() {
+    func testResumeLeavesAMissingStamp() {
         let inspection = Inspection(context: context)
         inspection.inspectorName = "Pat"
-        let session = UUID()
-        UserManager.shared.startSession(userId: session)
+        UserManager.shared.startSession(userId: UUID())
         let viewModel = InspectionFormViewModel(existingInspection: inspection)
-        XCTAssertEqual(viewModel.inspection?.userId, session)
-        XCTAssertNotNil(viewModel.inspection?.id)
-        XCTAssertNotNil(viewModel.inspection?.date)
+        XCTAssertNil(viewModel.inspection?.userId)
+        XCTAssertNil(viewModel.inspection?.id)
+        XCTAssertNil(viewModel.inspection?.date)
         XCTAssertEqual(viewModel.inspection?.inspectorName, "Pat")
+    }
+
+    func testNewInspectionIsNotInsertedWithoutASession() {
+        UserManager.shared.clearSession()
+        let customer = makeCustomer()
+        let viewModel = InspectionFormViewModel(customer: customer)
+        XCTAssertNil(viewModel.inspectionForNewItem())
+        XCTAssertNil(viewModel.inspection)
+        XCTAssertEqual(customer.inspections?.count ?? 0, 0)
     }
 
     func testAbandonIfEmptyIsNoOpWhenNeverCreated() {
@@ -135,10 +143,10 @@ final class InspectionFormViewModelTests: XCTestCase {
         XCTAssertEqual(customer.inspections?.count ?? 0, 0)
     }
 
-    func testAbandonIfEmptyDoesNotDeleteAfterItemsExist() {
+    func testAbandonIfEmptyDoesNotDeleteAfterItemsExist() throws {
         let customer = makeCustomer()
         let viewModel = InspectionFormViewModel(customer: customer)
-        let inspection = viewModel.inspectionForNewItem()
+        let inspection = try XCTUnwrap(viewModel.inspectionForNewItem())
         InspectionItemIntake.create(into: inspection, form: form())
         viewModel.abandonIfEmpty()
         XCTAssertNotNil(viewModel.inspection)

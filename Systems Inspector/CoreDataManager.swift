@@ -340,8 +340,9 @@ class CoreDataManager {
     
     // MARK: - Core Data operations
     /// Saves the view context. Returns true if save succeeded or there were no changes; false on failure.
+    /// A customer save passes announceFailure: false. The customer form has its own sentence, and customer details stays quiet.
     @discardableResult
-    func saveContext() -> Bool {
+    func saveContext(announceFailure: Bool = true) -> Bool {
         guard isStoreLoaded else {
             coreDataLog("CoreDataManager: Cannot save - stores not loaded yet")
             if let error = storeLoadingError {
@@ -383,7 +384,9 @@ class CoreDataManager {
             // Rollback changes on error to prevent corruption
             context.rollback()
             coreDataLog("CoreDataManager: Rolled back changes due to save error")
-            NotificationCenter.default.post(name: .coreDataSaveDidFail, object: nil, userInfo: ["error": nserror])
+            if announceFailure {
+                NotificationCenter.default.post(name: .coreDataSaveDidFail, object: nil, userInfo: ["error": nserror])
+            }
             
             #if DEBUG
             // In debug mode, we want to know about errors but not crash the app

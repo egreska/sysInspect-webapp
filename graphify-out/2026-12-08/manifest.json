@@ -24,10 +24,10 @@
     "semantic_hash": ""
   },
   "Systems InspectorUITests/CustomerDirectoryUITests.swift": {
-    "mtime": 1769783911.0,
-    "seen": 1789702315.4001899,
-    "ast_hash": "62744c3dfc119114d25421fee0e4a6c2",
-    "semantic_hash": "62744c3dfc119114d25421fee0e4a6c2"
+    "mtime": 1796751243.6099598,
+    "seen": 1796751269.386583,
+    "ast_hash": "7d1cb967fe51d12ae426e0e8b7573ded",
+    "semantic_hash": ""
   },
   "Systems InspectorUITests/LoginFlowUITests.swift": {
     "mtime": 1769783889.0,
@@ -840,15 +840,15 @@
     "semantic_hash": ""
   },
   "Systems Inspector/LoginViewController.swift": {
-    "mtime": 1796644267.0636625,
-    "seen": 1796644408.690093,
-    "ast_hash": "23ad2114a4ac96b1189cb925a46be8b1",
+    "mtime": 1796781106.678685,
+    "seen": 1796781354.1594071,
+    "ast_hash": "247b96fe884ee0ec9b56f962eef9866e",
     "semantic_hash": ""
   },
   "Systems Inspector/MainTabBarController.swift": {
-    "mtime": 1796672071.5359433,
-    "seen": 1796672076.923907,
-    "ast_hash": "84beafcfcc6f37fe43f2171d2c2bc42d",
+    "mtime": 1796781107.677672,
+    "seen": 1796781354.1594071,
+    "ast_hash": "543da97921205951e3c7812a0fe2eaec",
     "semantic_hash": ""
   },
   "Systems Inspector/PDFTableLayout.swift": {
@@ -924,9 +924,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/SceneDelegate.swift": {
-    "mtime": 1796416204.6793292,
-    "seen": 1796416295.296649,
-    "ast_hash": "de7de7ae384c0cc3074256a6d06aa3e8",
+    "mtime": 1796781106.1180942,
+    "seen": 1796781354.159416,
+    "ast_hash": "4e90691d49f9d74cf4ccc084c1078973",
     "semantic_hash": ""
   },
   "Systems Inspector/SettingsViewController.swift": {
@@ -1116,9 +1116,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/AccessCodeCoordinator.swift": {
-    "mtime": 1793324461.3631494,
-    "seen": 1793324628.900139,
-    "ast_hash": "48e588dce457015af251900e21b673e5",
+    "mtime": 1796781102.4283562,
+    "seen": 1796781354.15938,
+    "ast_hash": "4390927054a96e9c8eb2ce23a10e1c74",
     "semantic_hash": ""
   },
   "Systems Inspector/AccessCodeGate.swift": {
@@ -1308,9 +1308,9 @@
     "semantic_hash": ""
   },
   "Systems InspectorTests/SessionOpeningTests.swift": {
-    "mtime": 1795174773.3215756,
-    "seen": 1795174834.474924,
-    "ast_hash": "f74b113f887b75a38d35804e3e3396f7",
+    "mtime": 1796751242.725945,
+    "seen": 1796751269.386579,
+    "ast_hash": "8f0e1728e6038503f2093d84c1aef4e8",
     "semantic_hash": ""
   },
   "docs/adr/0022-session-starts-before-the-claim-says-so.md": {
@@ -1527,6 +1527,18 @@
     "mtime": 1796671650.0743408,
     "seen": 1796671853.6877272,
     "ast_hash": "5880223be96f2789f0f396e6896eb837",
+    "semantic_hash": ""
+  },
+  "Systems InspectorTests/AccessCodeCoordinatorTests.swift": {
+    "mtime": 1796781112.670446,
+    "seen": 1796781354.159425,
+    "ast_hash": "5beb21ba8d024088f56e53b5ad959e7a",
+    "semantic_hash": ""
+  },
+  "GLOSSARY.md": {
+    "mtime": 1796766591.1401033,
+    "seen": 1796781354.159481,
+    "ast_hash": "da41f10c56017fe10d6fef7f9a585c6b",
     "semantic_hash": ""
   }
 }
