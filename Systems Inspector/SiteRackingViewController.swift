@@ -648,6 +648,7 @@ final class SiteRackingViewController: UIViewController, UIImagePickerController
         let spec = racking.uprights[index]
         return specCard(
             manufacturer: spec.manufacturer,
+            kind: .uprightBeamManufacturer,
             fields: [
                 ("Type", spec.type, { [weak self] text in
                     self?.racking.uprights[index].type = Self.optionalText(text)
@@ -676,6 +677,7 @@ final class SiteRackingViewController: UIViewController, UIImagePickerController
         let spec = racking.beams[index]
         return specCard(
             manufacturer: spec.manufacturer,
+            kind: .uprightBeamManufacturer,
             fields: [
                 ("Type", spec.type, { [weak self] text in
                     self?.racking.beams[index].type = Self.optionalText(text)
@@ -738,6 +740,7 @@ final class SiteRackingViewController: UIViewController, UIImagePickerController
         let spec = racking.crossBars[index]
         return specCard(
             manufacturer: spec.manufacturer,
+            kind: .crossBarManufacturer,
             fields: [
                 ("Size", spec.size, { [weak self] text in
                     self?.racking.crossBars[index].size = Self.optionalText(text)
@@ -754,6 +757,7 @@ final class SiteRackingViewController: UIViewController, UIImagePickerController
         let spec = racking.anchors[index]
         return specCard(
             manufacturer: spec.manufacturer,
+            kind: .anchorManufacturer,
             fields: [
                 ("Size", spec.size, { [weak self] text in
                     self?.racking.anchors[index].size = Self.optionalText(text)
@@ -770,6 +774,7 @@ final class SiteRackingViewController: UIViewController, UIImagePickerController
         let spec = racking.rowSpacers[index]
         return specCard(
             manufacturer: spec.manufacturer,
+            kind: .rowSpacerManufacturer,
             fields: [
                 ("Length", spec.length, { [weak self] text in
                     self?.racking.rowSpacers[index].length = Self.optionalText(text)
@@ -819,6 +824,7 @@ final class SiteRackingViewController: UIViewController, UIImagePickerController
 
     private func specCard(
         manufacturer: String,
+        kind: CatalogKind,
         fields: [(String, String?, (String) -> Void)],
         extraControl: UIView? = nil,
         footerControl: UIView? = nil,
@@ -828,7 +834,7 @@ final class SiteRackingViewController: UIViewController, UIImagePickerController
         card.axis = .vertical
         card.spacing = 8
         card.addArrangedSubview(catalogPullDown(
-            kind: .manufacturer,
+            kind: kind,
             current: manufacturer,
             placeholder: "Manufacturer",
             picked: onManufacturer

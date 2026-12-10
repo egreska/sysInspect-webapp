@@ -432,9 +432,9 @@
     "semantic_hash": "4134988401e10450bcb902b14c9a93af"
   },
   "Systems InspectorTests/CatalogTests.swift": {
-    "mtime": 1789683943.7343853,
-    "seen": 1789702315.400179,
-    "ast_hash": "0ef3f267080b1a86ab411a7aa6222bab",
+    "mtime": 1796942696.9799032,
+    "seen": 1796942838.4616551,
+    "ast_hash": "5dc1fde7829eb3737694c81252a34148",
     "semantic_hash": ""
   },
   "Systems InspectorTests/CustomerFormStateTests.swift": {
@@ -678,9 +678,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/Catalog.swift": {
-    "mtime": 1789683974.5749216,
-    "seen": 1789702315.400157,
-    "ast_hash": "9ba2faeda84d6e323f27840291f34307",
+    "mtime": 1796942677.414759,
+    "seen": 1796942838.461601,
+    "ast_hash": "eab8aa701135f0bdd68000803e7575ca",
     "semantic_hash": ""
   },
   "Systems Inspector/CoreDataManager.swift": {
@@ -948,9 +948,9 @@
     "semantic_hash": ""
   },
   "Systems Inspector/SiteRackingViewController.swift": {
-    "mtime": 1796671099.246866,
-    "seen": 1796671192.885401,
-    "ast_hash": "74dd3a20d1dd243487bfae8d04eea149",
+    "mtime": 1796942683.0182884,
+    "seen": 1796942838.461646,
+    "ast_hash": "0911fd1a2f4ed082c701c6185339e8c0",
     "semantic_hash": ""
   },
   "Systems Inspector/SkeletonView.swift": {
@@ -1536,9 +1536,9 @@
     "semantic_hash": ""
   },
   "GLOSSARY.md": {
-    "mtime": 1796816685.6322832,
-    "seen": 1796816795.605925,
-    "ast_hash": "32459307c90be76946a87a11d65bcfda",
+    "mtime": 1796942456.105875,
+    "seen": 1796942838.461729,
+    "ast_hash": "c3d2256629ad5103881d984c9c1c258f",
     "semantic_hash": ""
   },
   "Systems Inspector/LatestCall.swift": {
@@ -1551,6 +1551,12 @@
     "mtime": 1796817114.5690556,
     "seen": 1796817185.8068101,
     "ast_hash": "01b234bfcde4fc17f0d09fe499c3759e",
+    "semantic_hash": ""
+  },
+  "docs/adr/0037-previous-manufacturer-lists-are-replaced.md": {
+    "mtime": 1796943103.6385403,
+    "seen": 1796943108.627378,
+    "ast_hash": "f67e79d2e2d5fccb19c8dec2614d315c",
     "semantic_hash": ""
   }
 }

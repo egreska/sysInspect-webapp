@@ -7,9 +7,13 @@ import CoreData
 import Foundation
 
 enum CatalogKind: String {
-    case manufacturer
     case deckType
-    case wireDeckManufacturer
+    case uprightBeamManufacturer
+    /// Distinct from the pre-split wire-deck kind (`wireDeckManufacturer`) so retiring that kind leaves later additions in place.
+    case wireDeckManufacturer = "wireDeckManufacturers"
+    case crossBarManufacturer
+    case anchorManufacturer
+    case rowSpacerManufacturer
 }
 
 enum CatalogAddResult: Equatable {
@@ -19,9 +23,16 @@ enum CatalogAddResult: Equatable {
 }
 
 enum Catalog {
-    static let manufacturerSeed: [String] = [
-        "Interlake", "Ridg-U-Rak", "Mecalux", "Steel King",
-        "UNARCO", "Hannibal", "Speedrack", "Frazier", "Teardrop (generic)"
+    static let uprightBeamManufacturerSeed: [String] = [
+        "Mecalux",
+        "Steel King Industries",
+        "Ridg-U-Rak",
+        "Frazier Industrial Company",
+        "UNARCO Material Handling",
+        "Husky Rack & Wire",
+        "Speedrack Products Group",
+        "Penco Products",
+        "Republic Storage Products"
     ]
     static let deckTypeSeed: [String] = [
         "Upturned WF",
@@ -34,37 +45,58 @@ enum Catalog {
         "Welded Wire Decking"
     ]
     static let wireDeckManufacturerSeed: [String] = [
-        "Nashville Wire",
-        "J&L Wire",
-        "ITC",
-        "Worldwide",
-        "Little Giant (Brennan)",
-        "Hallowell",
-        "Husky",
+        "Nashville Wire Products",
+        "J&L Wire Products",
+        "Nelson Wire",
+        "H & J Products",
+        "Worldwide Material Handling",
+        "Husky Rack & Wire (Wireway Husky)"
+    ]
+    static let crossBarManufacturerSeed: [String] = [
+        "Unirak",
+        "Worldwide Material Handling",
         "Interlake Mecalux",
-        "Steel King",
-        "Ridg-U-Rak"
+        "Steel King Industries",
+        "Ridg-U-Rak",
+        "Husky Rack & Wire",
+        "Frazier Industrial Company",
+        "UNARCO Material Handling"
+    ]
+    static let anchorManufacturerSeed: [String] = [
+        "Hilti",
+        "DeWalt / Powers Fasteners",
+        "Red Head (ITW Polymers & Fluids)",
+        "Wej-It Fastening Systems"
+    ]
+    static let rowSpacerManufacturerSeed: [String] = [
+        "Unirak",
+        "Interlake Mecalux",
+        "Ridg-U-Rak",
+        "Steel King Industries",
+        "Husky Rack & Wire",
+        "UNARCO Material Handling",
+        "Frazier Industrial Company",
+        "Worldwide Material Handling",
+        "Speedrack Products Group"
     ]
     private static let retiredDeckTypeSeed: [String] = ["wire", "particle", "bar grate", "other"]
+    private static let legacyManufacturerKinds = ["manufacturer", "wireDeckManufacturer"]
 
     static func names(kind: CatalogKind, userId: UUID, in context: NSManagedObjectContext) -> [String] {
+        retireLegacyManufacturerLists(userId: userId, in: context)
         switch kind {
         case .deckType:
             ensureDeckTypes(userId: userId, in: context)
-        case .wireDeckManufacturer:
-            ensureSeeded(kind: .wireDeckManufacturer, seed: wireDeckManufacturerSeed, userId: userId, in: context)
-        case .manufacturer:
-            if fetch(kind: kind, userId: userId, in: context).isEmpty {
-                for name in manufacturerSeed {
-                    insert(name: name, kind: kind, userId: userId, in: context)
-                }
-            }
+        case .uprightBeamManufacturer, .wireDeckManufacturer, .crossBarManufacturer, .anchorManufacturer, .rowSpacerManufacturer:
+            ensureSeeded(kind: kind, seed: seed(for: kind), userId: userId, in: context)
         }
         let fetched = fetch(kind: kind, userId: userId, in: context).compactMap(\.name)
-        if kind == .wireDeckManufacturer {
-            return ordered(fetched, seed: wireDeckManufacturerSeed)
+        switch kind {
+        case .deckType:
+            return fetched.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+        case .uprightBeamManufacturer, .wireDeckManufacturer, .crossBarManufacturer, .anchorManufacturer, .rowSpacerManufacturer:
+            return ordered(fetched, seed: seed(for: kind))
         }
-        return fetched.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
     static func add(
@@ -81,6 +113,36 @@ enum Catalog {
         }
         insert(name: trimmed, kind: kind, userId: userId, in: context)
         return .added(trimmed)
+    }
+
+    private static func seed(for kind: CatalogKind) -> [String] {
+        switch kind {
+        case .deckType:
+            return deckTypeSeed
+        case .uprightBeamManufacturer:
+            return uprightBeamManufacturerSeed
+        case .wireDeckManufacturer:
+            return wireDeckManufacturerSeed
+        case .crossBarManufacturer:
+            return crossBarManufacturerSeed
+        case .anchorManufacturer:
+            return anchorManufacturerSeed
+        case .rowSpacerManufacturer:
+            return rowSpacerManufacturerSeed
+        }
+    }
+
+    private static func retireLegacyManufacturerLists(userId: UUID, in context: NSManagedObjectContext) {
+        let request = CatalogName.fetchRequest()
+        request.predicate = NSPredicate(
+            format: "userId == %@ AND kind IN %@",
+            userId as CVarArg,
+            legacyManufacturerKinds
+        )
+        for row in (try? context.fetch(request)) ?? [] {
+            context.delete(row)
+        }
+        context.processPendingChanges()
     }
 
     private static func ensureDeckTypes(userId: UUID, in context: NSManagedObjectContext) {

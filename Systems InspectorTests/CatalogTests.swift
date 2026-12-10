@@ -46,17 +46,16 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(customer.siteDocuments?.count, 1)
     }
 
-    func testFirstFetchSeedsManufacturers() {
+    func testFirstFetchSeedsUprightBeamManufacturersInListedOrder() {
         let userId = UUID()
-        let names = Catalog.names(kind: .manufacturer, userId: userId, in: context)
-        XCTAssertEqual(
-            names,
-            Catalog.manufacturerSeed.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-        )
-        _ = Catalog.names(kind: .manufacturer, userId: userId, in: context)
+        let names = Catalog.names(kind: .uprightBeamManufacturer, userId: userId, in: context)
+        XCTAssertEqual(names, Catalog.uprightBeamManufacturerSeed)
+        XCTAssertEqual(names.first, "Mecalux")
+        XCTAssertEqual(names.last, "Republic Storage Products")
+        _ = Catalog.names(kind: .uprightBeamManufacturer, userId: userId, in: context)
         let request = CatalogName.fetchRequest()
-        request.predicate = NSPredicate(format: "userId == %@ AND kind == %@", userId as CVarArg, "manufacturer")
-        XCTAssertEqual(try context.count(for: request), Catalog.manufacturerSeed.count)
+        request.predicate = NSPredicate(format: "userId == %@ AND kind == %@", userId as CVarArg, CatalogKind.uprightBeamManufacturer.rawValue)
+        XCTAssertEqual(try context.count(for: request), Catalog.uprightBeamManufacturerSeed.count)
     }
 
     func testFirstFetchSeedsDeckTypes() {
@@ -101,19 +100,32 @@ final class CatalogTests: XCTestCase {
         let userId = UUID()
         let names = Catalog.names(kind: .wireDeckManufacturer, userId: userId, in: context)
         XCTAssertEqual(names, Catalog.wireDeckManufacturerSeed)
-        XCTAssertEqual(names.first, "Nashville Wire")
-        XCTAssertEqual(names.last, "Ridg-U-Rak")
-        XCTAssertFalse(names.contains("UNARCO"))
+        XCTAssertEqual(names.first, "Nashville Wire Products")
+        XCTAssertEqual(names.last, "Husky Rack & Wire (Wireway Husky)")
+        XCTAssertFalse(names.contains("UNARCO Material Handling"))
     }
 
-    func testWireDeckManufacturerCatalogIsSeparateFromManufacturer() {
+    func testManufacturerListsAreSeparate() {
         let userId = UUID()
-        let global = Catalog.names(kind: .manufacturer, userId: userId, in: context)
+        let uprights = Catalog.names(kind: .uprightBeamManufacturer, userId: userId, in: context)
         let wireDeck = Catalog.names(kind: .wireDeckManufacturer, userId: userId, in: context)
-        XCTAssertTrue(global.contains("UNARCO"))
-        XCTAssertFalse(global.contains("Nashville Wire"))
-        XCTAssertTrue(wireDeck.contains("Nashville Wire"))
-        XCTAssertFalse(wireDeck.contains("UNARCO"))
+        let crossBars = Catalog.names(kind: .crossBarManufacturer, userId: userId, in: context)
+        let anchors = Catalog.names(kind: .anchorManufacturer, userId: userId, in: context)
+        let rowSpacers = Catalog.names(kind: .rowSpacerManufacturer, userId: userId, in: context)
+        XCTAssertEqual(crossBars, Catalog.crossBarManufacturerSeed)
+        XCTAssertEqual(anchors, Catalog.anchorManufacturerSeed)
+        XCTAssertEqual(rowSpacers, Catalog.rowSpacerManufacturerSeed)
+        XCTAssertTrue(uprights.contains("Mecalux"))
+        XCTAssertFalse(uprights.contains("Nashville Wire Products"))
+        XCTAssertFalse(uprights.contains("Hilti"))
+        XCTAssertTrue(wireDeck.contains("Nashville Wire Products"))
+        XCTAssertFalse(wireDeck.contains("Mecalux"))
+        XCTAssertTrue(crossBars.contains("Interlake Mecalux"))
+        XCTAssertTrue(crossBars.contains("Unirak"))
+        XCTAssertFalse(anchors.contains("Mecalux"))
+        XCTAssertTrue(anchors.contains("Hilti"))
+        XCTAssertTrue(rowSpacers.contains("Speedrack Products Group"))
+        XCTAssertFalse(rowSpacers.contains("Hilti"))
     }
 
     func testAddedWireDeckManufacturerStaysAfterSeedNames() {
@@ -130,10 +142,78 @@ final class CatalogTests: XCTestCase {
 
     func testAddDeDupesCaseInsensitive() {
         let userId = UUID()
-        _ = Catalog.names(kind: .manufacturer, userId: userId, in: context)
-        XCTAssertEqual(Catalog.add(name: "  interlake  ", kind: .manufacturer, userId: userId, in: context), .duplicate)
-        XCTAssertEqual(Catalog.add(name: "   ", kind: .manufacturer, userId: userId, in: context), .blank)
-        XCTAssertEqual(Catalog.add(name: " CustomCo ", kind: .manufacturer, userId: userId, in: context), .added("CustomCo"))
-        XCTAssertTrue(Catalog.names(kind: .manufacturer, userId: userId, in: context).contains("CustomCo"))
+        _ = Catalog.names(kind: .uprightBeamManufacturer, userId: userId, in: context)
+        XCTAssertEqual(Catalog.add(name: "  mecalux  ", kind: .uprightBeamManufacturer, userId: userId, in: context), .duplicate)
+        XCTAssertEqual(Catalog.add(name: "   ", kind: .uprightBeamManufacturer, userId: userId, in: context), .blank)
+        XCTAssertEqual(Catalog.add(name: " CustomCo ", kind: .uprightBeamManufacturer, userId: userId, in: context), .added("CustomCo"))
+        let names = Catalog.names(kind: .uprightBeamManufacturer, userId: userId, in: context)
+        XCTAssertEqual(names, Catalog.uprightBeamManufacturerSeed + ["CustomCo"])
+        XCTAssertFalse(Catalog.names(kind: .anchorManufacturer, userId: userId, in: context).contains("CustomCo"))
+    }
+
+    func testAddedManufacturersStayAfterTheSeedInAlphabeticalOrder() {
+        let userId = UUID()
+        _ = Catalog.names(kind: .crossBarManufacturer, userId: userId, in: context)
+        XCTAssertEqual(Catalog.add(name: "zeta", kind: .crossBarManufacturer, userId: userId, in: context), .added("zeta"))
+        XCTAssertEqual(Catalog.add(name: "Alpha", kind: .crossBarManufacturer, userId: userId, in: context), .added("Alpha"))
+        let names = Catalog.names(kind: .crossBarManufacturer, userId: userId, in: context)
+        XCTAssertEqual(names, Catalog.crossBarManufacturerSeed + ["Alpha", "zeta"])
+        XCTAssertFalse(Catalog.names(kind: .rowSpacerManufacturer, userId: userId, in: context).contains("Alpha"))
+    }
+
+    func testLegacyManufacturerRowsAreRemovedAndLaterAdditionsStay() {
+        let userId = UUID()
+        insertLegacy(name: "Interlake", kind: "manufacturer", userId: userId)
+        insertLegacy(name: "CustomCo", kind: "manufacturer", userId: userId)
+        insertLegacy(name: "Nashville Wire", kind: "wireDeckManufacturer", userId: userId)
+        insertLegacy(name: "ITC", kind: "wireDeckManufacturer", userId: userId)
+
+        let uprights = Catalog.names(kind: .uprightBeamManufacturer, userId: userId, in: context)
+        XCTAssertEqual(uprights, Catalog.uprightBeamManufacturerSeed)
+        XCTAssertFalse(uprights.contains("Interlake"))
+        XCTAssertFalse(uprights.contains("CustomCo"))
+
+        let wire = Catalog.names(kind: .wireDeckManufacturer, userId: userId, in: context)
+        XCTAssertEqual(wire, Catalog.wireDeckManufacturerSeed)
+        XCTAssertFalse(wire.contains("Nashville Wire"))
+        XCTAssertFalse(wire.contains("ITC"))
+
+        XCTAssertEqual(
+            Catalog.add(name: "After Split", kind: .uprightBeamManufacturer, userId: userId, in: context),
+            .added("After Split")
+        )
+        insertLegacy(name: "Hannibal", kind: "manufacturer", userId: userId)
+        let again = Catalog.names(kind: .uprightBeamManufacturer, userId: userId, in: context)
+        XCTAssertEqual(again, Catalog.uprightBeamManufacturerSeed + ["After Split"])
+        XCTAssertFalse(again.contains("Hannibal"))
+
+        let request = CatalogName.fetchRequest()
+        request.predicate = NSPredicate(
+            format: "userId == %@ AND (kind == %@ OR kind == %@)",
+            userId as CVarArg,
+            "manufacturer",
+            "wireDeckManufacturer"
+        )
+        XCTAssertEqual(try context.count(for: request), 0)
+    }
+
+    func testRetiringManufacturerListsLeavesDeckTypes() {
+        let userId = UUID()
+        _ = Catalog.names(kind: .deckType, userId: userId, in: context)
+        insertLegacy(name: "Interlake", kind: "manufacturer", userId: userId)
+        let names = Catalog.names(kind: .deckType, userId: userId, in: context)
+        XCTAssertTrue(names.contains("Welded Wire Decking"))
+        XCTAssertFalse(names.contains("Interlake"))
+        let request = CatalogName.fetchRequest()
+        request.predicate = NSPredicate(format: "userId == %@ AND kind == %@", userId as CVarArg, "deckType")
+        XCTAssertEqual(try context.count(for: request), Catalog.deckTypeSeed.count)
+    }
+
+    private func insertLegacy(name: String, kind: String, userId: UUID) {
+        let row = CatalogName(context: context)
+        row.id = UUID()
+        row.kind = kind
+        row.name = name
+        row.userId = userId
     }
 }
