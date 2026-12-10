@@ -13033,13 +13033,13 @@
             "callee": "dismiss",
             "receiver_type": "MFMailComposeViewController",
             "lang": "swift",
-            "line": "L589"
+            "line": "L591"
           }
         ]
       },
       "norm_label": ".mailcomposecontroller()",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L588"
+      "source_location": "L590"
     },
     {
       "id": "systems_inspector_sessionopening_sessionopening_answerrefused",
@@ -25257,7 +25257,7 @@
       "file_type": "code",
       "norm_label": ".showfaqs()",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L600"
+      "source_location": "L602"
     },
     {
       "id": "systems_inspector_settingsviewcontroller_settingsviewcontroller_showinspectornamesetting",
@@ -25435,7 +25435,7 @@
       "file_type": "code",
       "norm_label": ".showuserguide()",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L595"
+      "source_location": "L597"
     },
     {
       "id": "systems_inspector_settingsviewcontroller_settingsviewcontroller_smallcapscaptionfont",
@@ -25451,13 +25451,13 @@
             "callee": "preferredFont",
             "receiver_type": "UIFont",
             "lang": "swift",
-            "line": "L547"
+            "line": "L549"
           }
         ]
       },
       "norm_label": ".smallcapscaptionfont()",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L542"
+      "source_location": "L544"
     },
     {
       "id": "systems_inspector_settingsviewcontroller_settingsviewcontroller_tableview",
@@ -25479,13 +25479,13 @@
             "callee": "groupedHeader",
             "receiver_type": "UIListContentConfiguration",
             "lang": "swift",
-            "line": "L530"
+            "line": "L532"
           },
           {
             "callee": "deselectRow",
             "receiver_type": "UITableView",
             "lang": "swift",
-            "line": "L554"
+            "line": "L556"
           }
         ]
       },
@@ -60347,7 +60347,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L602",
+      "source_location": "L604",
       "weight": 1.0
     },
     {
@@ -60395,7 +60395,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L597",
+      "source_location": "L599",
       "weight": 1.0
     },
     {
@@ -60431,7 +60431,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L534",
+      "source_location": "L536",
       "weight": 1.0
     },
     {
@@ -60443,7 +60443,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L561",
+      "source_location": "L563",
       "weight": 1.0
     },
     {
@@ -60455,7 +60455,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L565",
+      "source_location": "L567",
       "weight": 1.0
     },
     {
@@ -60467,7 +60467,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L567",
+      "source_location": "L569",
       "weight": 1.0
     },
     {
@@ -60479,7 +60479,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L569",
+      "source_location": "L571",
       "weight": 1.0
     },
     {
@@ -60491,7 +60491,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L571",
+      "source_location": "L573",
       "weight": 1.0
     },
     {
@@ -60503,7 +60503,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L573",
+      "source_location": "L575",
       "weight": 1.0
     },
     {
@@ -60515,7 +60515,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L575",
+      "source_location": "L577",
       "weight": 1.0
     },
     {
@@ -60527,7 +60527,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L577",
+      "source_location": "L579",
       "weight": 1.0
     },
     {
@@ -60539,7 +60539,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L579",
+      "source_location": "L581",
       "weight": 1.0
     },
     {
@@ -83313,7 +83313,7 @@
         "swift_plain_return": true
       },
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L528",
+      "source_location": "L530",
       "weight": 1.0
     },
     {
@@ -92097,7 +92097,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L588",
+      "source_location": "L590",
       "weight": 1.0
     },
     {
@@ -92109,7 +92109,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L588",
+      "source_location": "L590",
       "weight": 1.0
     },
     {
@@ -92121,7 +92121,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L588",
+      "source_location": "L590",
       "weight": 1.0
     },
     {
@@ -92169,7 +92169,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L553",
+      "source_location": "L555",
       "weight": 1.0
     },
     {
@@ -92181,7 +92181,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L553",
+      "source_location": "L555",
       "weight": 1.0
     },
     {
@@ -98127,7 +98127,7 @@
         "swift_plain_return": true
       },
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L542",
+      "source_location": "L544",
       "weight": 1.0
     },
     {
@@ -100788,7 +100788,7 @@
       "confidence_score": 1.0,
       "context": "return_type",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L521",
+      "source_location": "L523",
       "weight": 1.0
     },
     {
@@ -100800,7 +100800,7 @@
       "confidence_score": 1.0,
       "context": "return_type",
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L528",
+      "source_location": "L530",
       "weight": 1.0
     },
     {
@@ -107940,7 +107940,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L594",
+      "source_location": "L596",
       "weight": 1.0
     },
     {
@@ -113416,7 +113416,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L527",
+      "source_location": "L529",
       "weight": 1.0
     },
     {
@@ -113427,7 +113427,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L587",
+      "source_location": "L589",
       "weight": 1.0
     },
     {
@@ -113438,7 +113438,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L594",
+      "source_location": "L596",
       "weight": 1.0
     },
     {
@@ -123712,7 +123712,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L542",
+      "source_location": "L544",
       "weight": 1.0
     },
     {
@@ -123723,7 +123723,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L553",
+      "source_location": "L555",
       "weight": 1.0
     },
     {
@@ -123734,7 +123734,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L588",
+      "source_location": "L590",
       "weight": 1.0
     },
     {
@@ -123745,7 +123745,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L595",
+      "source_location": "L597",
       "weight": 1.0
     },
     {
@@ -123756,7 +123756,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "Systems Inspector/SettingsViewController.swift",
-      "source_location": "L600",
+      "source_location": "L602",
       "weight": 1.0
     },
     {
@@ -140917,5 +140917,5 @@
       "source_file": "Systems Inspector/Assets.xcassets/LaunchIcon.imageset/rackicon.png"
     }
   ],
-  "built_at_commit": "608d6d9a45ce7c4aa28ec70172c8fb3ecf42625f"
+  "built_at_commit": "93ffabf0a2b0cddc3428609f75876b367e689b2e"
 }

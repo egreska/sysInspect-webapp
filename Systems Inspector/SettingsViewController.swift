@@ -157,7 +157,7 @@ class SettingsViewController: UIViewController {
         • PDF and CSV reports
         • Backup from Settings.
 
-        © 2025 EKG Apps. All rights reserved.
+        © 2026 EKG Apps. All rights reserved.
         """
         descriptionLabel.numberOfLines = 0
         descriptionLabel.textAlignment = .left
@@ -502,6 +502,8 @@ extension SettingsViewController: UITableViewDataSource {
             cell.detailTextLabel?.text = ReportNames.shared.settingsInspectorName()
         } else if settingName == "Company Information" {
             cell.detailTextLabel?.text = ReportNames.shared.settingsCompanyName()
+        } else {
+            cell.detailTextLabel?.text = nil
         }
 
         // Customize appearance for Clear All Data
